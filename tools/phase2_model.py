@@ -207,7 +207,7 @@ def make_blind_skeleton(ctx: ToolContext, inp: SkeletonInput) -> SkeletonOutput:
         if token and (h.name.lower() == token or h.name.lower().endswith("." + token))
     ]
     # Do not fall back to the first N alphabetical surfaces (that used to start
-    # every Plether skeleton at out-of-scope CfdClosePreview.sol).
+    # every skeleton at an unrelated preview helper).
     signatures = [
         Signature(file=h.file, line=h.line, name=h.name, language=h.language)
         for h in selected[: inp.max_surfaces]
