@@ -275,6 +275,52 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
             "hypothesis holds."
         ),
     ),
+    PairTemplate(
+        id="leftover-unbound-router",
+        family="leftover-router-inventory",
+        fn_re=_re(r"swap|deposit|withdraw|call|claim|route|bridge|transfer"),
+        var_re=_re(r"balance|allowance|inventory|escrow|reserve|amount|token"),
+        statement=(
+            "`{fn}` spends `{var}` using attacker-chosen router token/amount "
+            "fields instead of the asset just credited on this mutator."
+        ),
+        prediction=(
+            "Leave surplus `{var}` on the contract, then call `{fn}` with "
+            "router fields that name the surplus. If the surplus moves, the "
+            "hypothesis holds. Repeat for every public caller of the helper."
+        ),
+    ),
+    PairTemplate(
+        id="native-value-unbound",
+        family="native-value-binding",
+        fn_re=_re(r"deposit|withdraw|swap|call|pay|bridge"),
+        var_re=_re(r"balance|value|amount|fee|treasury"),
+        statement=(
+            "`{fn}` does not bind attached call value, the named amount, and "
+            "the hop size, so `{var}` is taken from leftover native or a "
+            "different token."
+        ),
+        prediction=(
+            "Call `{fn}` with mismatched attached value vs named amount, and "
+            "with a native placeholder plus leftover ERC-20 `{var}`. If the "
+            "hop spends inventory or skips the fee, the hypothesis holds."
+        ),
+    ),
+    PairTemplate(
+        id="refund-slot-overwrite",
+        family="mapping-slot-empty",
+        fn_re=_re(r"revert|abort|refund|claim|complete|cancel"),
+        var_re=_re(r"refund|receipt|pending|order|claim"),
+        statement=(
+            "`{fn}` writes `{var}` for an external id without requiring the "
+            "slot to be empty, so a later write replaces beneficiary or amount."
+        ),
+        prediction=(
+            "Store a receipt in `{var}`, then call `{fn}` again with the same "
+            "id and a different beneficiary. If the first owner cannot claim, "
+            "the hypothesis holds."
+        ),
+    ),
 )
 
 

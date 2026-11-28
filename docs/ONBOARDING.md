@@ -37,6 +37,10 @@ export APEX_TOOLSET=legacy  # original one-tool-per-action names only
 > `money-hunter` is the **tool**. The target is the **thing you audit**. They are
 > different folders. Never point `--workspace` at `money-hunter` itself.
 
+Print the default depth workflow with `./bin/money-hunter --workflow` (one
+target per run; map every public mutator; executed tests; candidates before
+any external finding catalog). Full text: `docs/DEPTH.md`.
+
 ## Step 2 — Pick a target workspace
 
 The target workspace is the folder that contains the code or artifacts you are

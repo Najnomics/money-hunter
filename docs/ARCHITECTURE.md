@@ -17,8 +17,12 @@ hypothesis in a sandbox. Findings are compiled only from surviving, executed
 evidence.
 
 ```
-0 Ground -> 1 Research -> 2 Model -> 3 Divergence -> 4 Specialists -> 5 Experiment -> 6 Validate
+0 Ground -> 1 Research -> 2 MAP (every public mutator) -> 3 Divergence
+  -> 4 Per-mutator table -> 5 Executed test per candidate
+  -> 6 Validate (candidates committed before any finding catalog)
 ```
+
+See `docs/DEPTH.md`. One target per run.
 
 Every phase writes one artifact; a tool in phase N refuses to run until phases
 0..N-1 are complete. `TargetProfile` (`web2_api`, `evm`, `svm`, `move`,

@@ -6,7 +6,14 @@
 - delayed-order-optionality: After a price/mark/fill is public, add-margin, withdraw, liquidation, recap, or window extension must not turn a committed order into a free option.
 - oracle-staleness-calendar-watermark: Feed rotation, holiday/weekend overrides, and batch caches must still gate on the oldest component time and the calendar, not the newest tick.
 - false-emergency-mode: Degraded/emergency/pause latches must track cash solvency, not hedged pairs or marked-to-market gains counted as backing.
-- leftover-router-inventory: Credited deposit token/amount must equal the router fromToken/fromTokenAmount; leftover balances are attacker inventory.
+- leftover-router-inventory: Credited deposit token/amount must equal the router fromToken/fromTokenAmount; leftover balances are attacker inventory. Each public mutator that calls the unbound helper is its own row.
+- native-value-binding: On native-asset placeholders, bind attached value, named amount, and router amount; extra attached value on an ERC-20 hop is inventory.
+- fail-open-empty-code: A low-level call to an address with no code returns success; fee/refund helpers that treat empty return data as OK are fail-open.
+- packed-stride-width: Packed write stride must match read width; 20-byte casts of longer identities and 1-byte flags loaded as 32-byte words.
+- mapping-slot-empty: Mappings keyed by external ids must refuse a write when the slot is already occupied.
+- token-return-data: require(token.transferFrom) breaks void-returning tokens; the inverse is fail-open empty data.
+- spot-reserve-sandwich: Spot AMM reserves and pair balanceOf existence checks are sandwichable / dust-forgeable.
+- per-entrypoint-helper: A shared helper tested via one ABI entrypoint does not cover sibling mutators that call it.
 - satellite-pause-bypass: Helpers that mutate hub/vault/graph state must honor hub pause.
 - callback-selector-approval: ERC-721 onERC721Received must equal the selector; approvals clear on transfer.
 - selector-suffix-wrapper: Hunt the unsuffixed verb behind fooAABBCCDD stubs and proxy implementations.

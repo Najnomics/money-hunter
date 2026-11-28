@@ -59,6 +59,27 @@ class NoLeakageTests(unittest.TestCase):
                 )
         self.assertNotRegex(blob.lower(), r"\bplether\b")
 
+    def test_harness_denies_named_contest_surface_tokens(self):
+        """Keep methodology generic: no contest contract/event/role ids."""
+        blob = _harness_text().lower()
+        denied = (
+            "gatewaysend",
+            "gatewaycrosschain",
+            "gatewaytransfernative",
+            "eddytreasurysafe",
+            "eddycrosschain",
+            "bitcoin_eddy",
+            "solana_eddy",
+            "dodorouteproxy",
+            "dodoapprove",
+            "_domixswap",
+            "omni-chain-contracts",
+            "dodo-cross-chain",
+            "d4834a46",
+        )
+        for token in denied:
+            self.assertNotIn(token, blob, msg=f"contest surface leaked: {token}")
+
     def test_harness_has_no_immunefi_finding_ids(self):
         blob = _harness_text()
         self.assertNotRegex(blob, r"\b99[0-9]{3}\b")

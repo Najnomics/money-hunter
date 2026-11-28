@@ -64,6 +64,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python main.py --list
+./bin/money-hunter --workflow   # default depth review (one target; MAP; tests)
 ```
 
 `tree-sitter-language-pack` is optional. Without it, Phase 3 falls back to

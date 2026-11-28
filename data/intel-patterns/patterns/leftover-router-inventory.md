@@ -15,3 +15,6 @@ Probe:
 - credited amount ≠ `fromTokenAmount`
 - ETH `msg.value` forwarded on an ERC-20 swap
 - withdraw/claim refunds that do not check the original depositor
+- empty payload that skips the swap still paying a **different** output
+  token from inventory
+- each public mutator that calls the unbound helper, not one representative hop

@@ -9,6 +9,7 @@ CLI:
     python main.py 0 parse_scope --workspace /target --repos .
     python main.py phase3 ast_divergence_mapper --workspace /target
     python main.py 4 dimensional_checker --divergence-id DIV-0001 --workspace /target
+    python main.py --workflow
     python main.py --list
     python main.py --status --workspace /target
 
@@ -422,11 +423,21 @@ def run_mcp(registry: PluginRegistry, state: StateManager, workspace: Path) -> i
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="money-hunter",
-        description="Adaptive security-campaign pipeline: MCP server + CLI.",
+        description=(
+            "Adaptive security-campaign pipeline: MCP server + CLI. "
+            "Default depth workflow: one target; MAP every public mutator; "
+            "per-function table; executed tests; candidates before catalogs. "
+            "See --workflow / docs/DEPTH.md."
+        ),
     )
     parser.add_argument("--mcp", action="store_true", help="Run as an MCP stdio server.")
     parser.add_argument("--workspace", default=".", help="Target workspace containing .apex/ (default: cwd).")
     parser.add_argument("--state-dir", default=None, help="Override state directory name (default: .apex).")
+    parser.add_argument(
+        "--workflow",
+        action="store_true",
+        help="Print the default depth review workflow (docs/DEPTH.md) and exit.",
+    )
     parser.add_argument("--list", action="store_true", dest="list_tools", help="List registered tools by phase.")
     parser.add_argument("--status", action="store_true", help="Print campaign gate status as JSON.")
     parser.add_argument(
@@ -448,6 +459,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.workflow:
+        print((Path(__file__).resolve().parent / "docs" / "DEPTH.md").read_text(encoding="utf-8"))
+        return 0
     args.rest = _extract_global_flags(list(args.rest), args)
     workspace = Path(args.workspace).expanduser().resolve()
     state = StateManager(workspace, state_dir=args.state_dir or ".apex")
