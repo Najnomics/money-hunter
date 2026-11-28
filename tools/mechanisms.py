@@ -41,7 +41,8 @@ FAMILY_CLASS = {
 CLASS_PATTERNS: dict[str, re.Pattern[str]] = {
     "accounting_conservation": re.compile(
         r"(nav|share ?price|double[- ]count|conserv|rebate|receipt|pledge|"
-        r"totalassets|exchange rate)",
+        r"totalassets|exchange rate|leftover|drain|accumulated token|"
+        r"fromTokenAmount|credited amount)",
         re.I,
     ),
     "rounding": re.compile(r"(round|truncat|precision|dust|barrier|off[- ]by)", re.I),
@@ -49,7 +50,8 @@ CLASS_PATTERNS: dict[str, re.Pattern[str]] = {
         r"(missing (?:an? )?`?\w*modifier|unprivileged|onlyowner|access control|"
         r"forge(?:d|ing) (?:a )?sign|impersonat|permissionless admin|"
         r"without (?:the )?intended|anyone can|missing access|no access control|"
-        r"arbitrary execution|arbitrary call)",
+        r"arbitrary execution|arbitrary call|inverted (?:selector|callback)|"
+        r"unrevoked approval|leftover approval|does not work as intended)",
         re.I,
     ),
     "reentrancy_ordering": re.compile(

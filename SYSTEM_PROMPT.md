@@ -343,6 +343,30 @@ emit these automatically.
 6. **False degraded / emergency-mode trigger.** The latch must track cash
    solvency, not hedged pairs or marked-to-market gains counted as backing,
    and must freeze the correct cohort.
+7. **Leftover inventory on routers and gateways.** A credited deposit token
+   and amount must equal the router’s `fromToken` / `fromTokenAmount`. An
+   `approve(amount)` that is not the mix-swap amount, or a swap of a
+   different asset than the one just pulled, drains prior balances.
+8. **Satellite pause bypass.** If a hub can pause, every module that mutates
+   the same graph or vault (NFT helpers, delegates, follow tokens) must
+   honor that pause. A public helper that unlinks state while the hub is
+   paused is in scope.
+9. **Callback and leftover approval.** ERC-721 `onERC721Received` must
+   **equal** the selector (inverted equality is a bug). Approvals must clear
+   on transfer. Exact-selector checks on other callbacks follow the spec,
+   not the opposite.
+10. **Selector-suffixed wrappers.** A public `fooAABBCCDD` is still `foo`.
+    Read the implementation (including other languages behind a proxy) and
+    name the human verb in the hypothesis.
+11. **Typed hashes and packed messages.** EIP-712 typehashes, packed
+    receiver/amount/token fields, and using a numeric id as identity (ids
+    reused after burn, re-orgs) are live hunts, not “encoding QA”.
+12. **Empty-pool and ±1 share conversion.** `shares = amount * supply /
+    assets ± 1` and first-depositor inflation apply to wrapper tokens and
+    child farms, not only the primary vault.
+13. **Oracle round history and sequencer.** Heartbeat vs `updatedAt` is not
+    enough: require sequencer uptime on L2 and enough historical rounds for
+    any “walk last N rounds” check.
 
 After generating hypotheses, run `never_generated_check`. Every
 public/external mutator × value-bearing state var needs at least one
