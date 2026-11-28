@@ -135,8 +135,18 @@ def _finding_functions(finding: dict[str, str], mutators: set[str]) -> set[str]:
     names &= mutators
     if names:
         return names
+    # Title names an ABI mutator as a whole token (`withdraw`, not `executeWithdraw`).
+    titled: set[str] = set()
+    for fn in mutators:
+        if len(fn) < 4:
+            continue
+        if re.search(rf"\b{re.escape(fn)}\b", title, re.I):
+            titled.add(fn)
+    if titled:
+        return titled
     body = (finding.get("body") or "")[:1200]
     names = {m.group(1).lower() for m in IDENT_RE.finditer(body)}
+    names |= {m.group(1).lower() for m in BARE_FN_RE.finditer(body)}
     return names & mutators
 
 

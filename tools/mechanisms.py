@@ -48,7 +48,8 @@ CLASS_PATTERNS: dict[str, re.Pattern[str]] = {
     "access_control": re.compile(
         r"(missing (?:an? )?`?\w*modifier|unprivileged|onlyowner|access control|"
         r"forge(?:d|ing) (?:a )?sign|impersonat|permissionless admin|"
-        r"without (?:the )?intended)",
+        r"without (?:the )?intended|anyone can|missing access|no access control|"
+        r"arbitrary execution|arbitrary call)",
         re.I,
     ),
     "reentrancy_ordering": re.compile(
@@ -103,6 +104,32 @@ def candidate_mechanism(function: str, var: str, family: str = "", template: str
             return TEMPLATE_CLASS[matched.id]
         if matched.family in FAMILY_CLASS:
             return FAMILY_CLASS[matched.family]
+    blob = f"{function} {var} {family} {template}"
+    hits = finding_mechanisms(blob)
+    for preferred in (
+        "liquidation",
+        "oracle_price",
+        "reentrancy_ordering",
+        "access_control",
+        "accounting_conservation",
+        "rounding",
+        "delayed_optionality",
+        "fee_conservation",
+        "overflow_freeze",
+        "config_admin",
+        "cross_function_state",
+    ):
+        if preferred in hits:
+            return preferred
+    low = function.lower()
+    if "liquidat" in low:
+        return "liquidation"
+    if any(part in low for part in ("deposit", "mint", "redeem", "withdraw", "harvest")):
+        return "accounting_conservation"
+    if any(part in low for part in ("oracle", "price", "twap")):
+        return "oracle_price"
+    if "pause" in low or "renounce" in low or low.startswith("set") or "only" in low:
+        return "access_control"
     return ""
 
 
