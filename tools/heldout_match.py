@@ -12,7 +12,12 @@ import re
 from pathlib import Path
 from typing import Any
 
-HEADING_RE = re.compile(r"^##\s+\[([HM])-(\d+)\]\s+(.*)$")
+# C4 reports use `## [H-01] title` or `## [[H-01] title](url)`.
+HEADING_RE = re.compile(
+    r"^#{1,3}\s+\[\[?([HM])-(\d+)\]\s+(.*?)\]?(?:\((?:https?://|/)[^)]+\))?\s*$"
+)
+# Sherlock judging READMEs: `# Issue H-1: title`
+SHERLOCK_ISSUE_RE = re.compile(r"^#{1,3}\s+Issue\s+([HM])-(\d+)\s*:\s*(.+)$", re.I)
 IDENT_RE = re.compile(r"`(?:[A-Za-z_][A-Za-z0-9_.]*::)?([A-Za-z_][A-Za-z0-9_]*)`")
 BARE_FN_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9]{3,})\s*\(")
 WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -24,7 +29,8 @@ def parse_findings(report_text: str) -> list[dict[str, str]]:
     current: dict[str, str] | None = None
     body: list[str] = []
     for line in lines:
-        match = HEADING_RE.match(line.strip())
+        stripped = line.strip()
+        match = HEADING_RE.match(stripped) or SHERLOCK_ISSUE_RE.match(stripped)
         if match:
             if current is not None:
                 current["body"] = "\n".join(body)

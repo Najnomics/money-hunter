@@ -86,21 +86,25 @@ def fetch_findings(row: dict[str, Any], *, allow_test: bool) -> list[dict[str, s
         raise RuntimeError(f"refusing to fetch held-out findings for {row['id']}")
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f"{row['id']}.md"
-    if not path.exists():
-        last_err: Exception | None = None
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    if text.lstrip()[:15].lower().startswith("<!doctype html") or text.lstrip().startswith("<html"):
         text = ""
+    if not text:
+        last_err: Exception | None = None
         for url in _candidate_urls(row):
             try:
-                text = _download(url)
-                break
+                blob = _download(url)
             except Exception as exc:  # noqa: BLE001 — try next published URL
                 last_err = exc
-                text = ""
+                continue
+            if blob.lstrip()[:15].lower().startswith("<!doctype html"):
+                last_err = RuntimeError(f"html page at {url}")
+                continue
+            text = blob
+            break
         if not text:
             raise RuntimeError(f"could not fetch findings for {row['id']}: {last_err}")
         path.write_text(text, encoding="utf-8")
-    else:
-        text = path.read_text(encoding="utf-8")
     items = parse_findings(text)
     if items:
         return items

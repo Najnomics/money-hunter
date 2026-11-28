@@ -60,6 +60,18 @@ class MechanismTests(unittest.TestCase):
         self.assertEqual(out["findings"][1]["verdict"], "missed")
         self.assertGreaterEqual(out["false_positives"], 0)
 
+    def test_parse_c4_and_sherlock_headings(self):
+        from tools.heldout_match import parse_findings
+
+        c4 = "## [[H-01] `withdraw()` rounding](https://example.invalid/1)\nbody\n"
+        items = parse_findings(c4)
+        self.assertEqual(items[0]["id"], "H-01")
+        self.assertIn("withdraw", items[0]["title"])
+        sherlock = "# Issue M-2: `liquidate()` bonus is skipped\n"
+        items = parse_findings(sherlock)
+        self.assertEqual(items[0]["id"], "M-2")
+        self.assertEqual(items[0]["sev"], "M")
+
 
 if __name__ == "__main__":
     unittest.main()
