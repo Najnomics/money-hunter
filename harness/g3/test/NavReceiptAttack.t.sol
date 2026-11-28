@@ -2,27 +2,26 @@
 pragma solidity ^0.8.20;
 
 /// Distinguishing G3: reclaimable receipt still sits in NAV/sharePrice.
-/// Attacker mints while the receipt inflates price, outsider transacts, then reclaim.
 contract NavReceiptAttack {
     uint256 public sharePrice = 1e18;
-    uint256 public vpiRebateReserve;
+    uint256 public rebateReserve;
     uint256 public nav = 1e18;
     uint256 public outsiderShares;
 
-    function settleLpEpoch() public {
-        nav = nav + vpiRebateReserve;
+    function settle(uint256) public {
+        nav = nav + rebateReserve;
         sharePrice = nav;
     }
 
     function reclaim() public {
-        nav -= vpiRebateReserve;
-        vpiRebateReserve = 0;
+        nav -= rebateReserve;
+        rebateReserve = 0;
         sharePrice = nav;
     }
 
-    function test_attack_settleLpEpoch_sharePrice() public {
-        vpiRebateReserve = 5e17;
-        settleLpEpoch();
+    function test_attack_settle_sharePrice() public {
+        rebateReserve = 5e17;
+        settle(0);
         uint256 inflated = sharePrice;
         outsiderShares = 1e18 * 1e18 / inflated;
         reclaim();
@@ -30,14 +29,9 @@ contract NavReceiptAttack {
         require(sharePrice < inflated, "NAV still holds reclaimable receipt");
     }
 
-    function test_attack_executeClose_vpiRebateReserve() public {
-        vpiRebateReserve = 2e17;
-        settleLpEpoch();
+    function test_attack_withdraw_rebate() public {
+        rebateReserve = 2e17;
+        settle(0);
         require(sharePrice > 1e18, "rebate not in sharePrice");
-    }
-
-    function test_attack_settleLpEpoch_pnlPledgeAssets() public {
-        vpiRebateReserve = 1e17;
-        test_attack_settleLpEpoch_sharePrice();
     }
 }

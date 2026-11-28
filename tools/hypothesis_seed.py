@@ -19,8 +19,9 @@ from schemas.phase5 import Experiment
 from tools._shared import existing_ids, next_id, require_divergence, source_exts
 from tools.gate_policy import distinguishing_scaffold
 from tools.pair_templates import (
-    DELAY_BOUND_VARS,
+    DELAY_CLASS_RE,
     family_sink_tokens,
+    is_delay_bound_name,
     match_pair_template,
     template_rank_bonus,
 )
@@ -49,13 +50,13 @@ PAIR_MARK = "pair:"
 CONSTANT_RE = re.compile(r"^[A-Z][A-Z0-9_]+$")
 HIGH_EV_MUTATOR_RE = re.compile(
     r"(deposit|redeem|mint|burn|withdraw|execute|settle|liquidat|harvest|"
-    r"claim|stake|unstake|borrow|repay|addMargin|close|cancel|fill|"
-    r"commit|assign|reconcile|evaluate|assess|retry|apply|protect|"
-    r"rotate|recap|renounce|request|arm|adverse)",
+    r"claim|stake|unstake|borrow|repay|close|cancel|fill|"
+    r"commit|assign|reconcile|apply|"
+    r"rotate|recap|renounce|request|pause|queue)",
     re.I,
 )
-# Internal helpers stay in the cartesian (high-EV `_apply` / settlement* stems)
-# but must not crowd the G3 top-N ahead of ABI entrypoints (99136: commitOrder).
+# Internal helpers stay enumerable but must not crowd the G3 top-N ahead of
+# public ABI entrypoints.
 INTERNAL_HELPER_RE = re.compile(r"^_|^(settlement)[A-Z]")
 PUBLIC_ENTRY_BONUS = 50
 INTERNAL_HELPER_PENALTY = 45
@@ -366,7 +367,7 @@ def is_public_mutator(surface: dict) -> bool:
     """Public/external state-changing functions, plus high-EV `_` stems.
 
     ALL_CAPS constants stay out. Bare `_helper` internals stay out unless the
-    stem matches a high-EV mutator (apply/commit/settle/liquidat/arm/…) so
+    stem matches a high-EV mutator (apply/commit/settle/liquidate/…) so
     rotation/watermark pairs are not CSV-only.
     """
     name = str(surface.get("name") or "")
@@ -419,10 +420,14 @@ def list_value_vars(ctx: ToolContext) -> list[str]:
             return
         if name.lower() in {"i", "j", "x", "y", "ok", "ret", "data", "self", "this"}:
             return
-        forced = {n.lower() for n in _vocab_forced(ctx)} | {t.lower() for t in DELAY_BOUND_VARS} | {
+        forced = {n.lower() for n in _vocab_forced(ctx)} | {
             t.lower() for t in family_sink_tokens()
         }
-        if not VALUE_BEARING_RE.search(name) and name.lower() not in forced:
+        if (
+            not VALUE_BEARING_RE.search(name)
+            and not is_delay_bound_name(name)
+            and name.lower() not in forced
+        ):
             return
         seen.add(name.lower())
         names.append(name)
@@ -441,18 +446,16 @@ def list_value_vars(ctx: ToolContext) -> list[str]:
             _add(var)
         for var in flow.get("state_touched") or []:
             _add(var)
-    # Delay-bound + family sinks are injected even when Phase 2 vocab is already
-    # long. Blind2's 25-var list omitted executionWindow (99136).
-    for token in DELAY_BOUND_VARS:
-        _add(token)
-    for token in family_sink_tokens():
-        _add(token)
-
-    if len(names) < 2:
-        for path in _scan_source(ctx)[:80]:
-            text = read_text(path, max_bytes=400_000)
-            for match in STORAGE_DECL_RE.finditer(text):
-                _add(match.group(1))
+    # Family sink *hints* are classification labels, not extra state. Delay
+    # bounds come from scanned source when Phase 2 omitted them.
+    for path in _scan_source(ctx)[:80]:
+        text = read_text(path, max_bytes=400_000)
+        for match in STORAGE_DECL_RE.finditer(text):
+            token = match.group(1)
+            if is_delay_bound_name(token) or DELAY_CLASS_RE.search(token):
+                _add(token)
+            elif len(names) < 8:
+                _add(token)
     return names
 
 
@@ -489,11 +492,7 @@ def enumerate_pairs(ctx: ToolContext) -> list[tuple[str, str, dict]]:
 
 
 def pair_rank(function: str, var: str, surface: dict | None = None) -> int:
-    """Rank a mutator × sink so ABI entrypoints outrank settlement internals.
-
-    High-EV `_apply*` / `settlement*` stems stay enumerable, but a public
-    `commitOrder × executionWindow` (99136) must beat them in the top-N queue.
-    """
+    """Rank a mutator × sink so ABI entrypoints outrank settlement internals."""
     score = 0
     if HIGH_EV_MUTATOR_RE.search(function):
         score += 8
@@ -505,12 +504,13 @@ def pair_rank(function: str, var: str, surface: dict | None = None) -> int:
         score += 3
     if re.search(
         r"(sharePrice|totalSupply|nav|hwm|watermark|collateral|margin|"
-        r"freeSettlement|executionWindow|minPublishTime|acceptedBasket|"
-        r"vpiRebate|pledge|unassigned|degradedMode)",
+        r"oracle|price|residual|principal|paused|emergency)",
         var,
         re.I,
     ):
         score += 4
+    if is_delay_bound_name(var):
+        score += 3
     score += template_rank_bonus(function, var)
     if is_internal_helper(function):
         score -= INTERNAL_HELPER_PENALTY

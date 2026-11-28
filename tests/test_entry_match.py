@@ -21,40 +21,40 @@ from tools.phase3_divergence import (
 
 class EntryMatchTests(unittest.TestCase):
     def test_entry_token_strips_abi_types(self):
-        self.assertEqual(entry_token("MarginClearinghouse.depositFor(address,uint256)"), "depositFor")
-        self.assertEqual(entry_token("OrderRouter.executeOrder(uint64,bytes[])"), "executeOrder")
-        self.assertEqual(entry_token("HousePool.settleLpEpoch(uint256,uint256)"), "settleLpEpoch")
+        self.assertEqual(entry_token("MarginRouter.depositFor(address,uint256)"), "depositFor")
+        self.assertEqual(entry_token("OrderBook.executeOrder(uint64,bytes[])"), "executeOrder")
+        self.assertEqual(entry_token("Vault.settle(uint256,uint256)"), "settle")
         self.assertEqual(entry_token("GET /v1/withdraw"), "withdraw")
 
     def test_match_surfaces_does_not_use_argument_types(self):
         surfaces = [
-            Surface(file="src/CfdClosePreview.sol", line=1, name="previewClose", kind="function", language="solidity"),
+            Surface(file="src/ClosePreview.sol", line=1, name="previewClose", kind="function", language="solidity"),
             Surface(
-                file="src/MarginClearinghouse.sol",
+                file="src/MarginRouter.sol",
                 line=371,
                 name="depositFor",
                 kind="function",
                 language="solidity",
                 entry=True,
             ),
-            Surface(file="src/MarginClearinghouse.sol", line=10, name="uint256", kind="function", language="solidity"),
+            Surface(file="src/MarginRouter.sol", line=10, name="uint256", kind="function", language="solidity"),
         ]
-        hits = _match_surfaces("MarginClearinghouse.depositFor(address,uint256)", surfaces)
+        hits = _match_surfaces("MarginRouter.depositFor(address,uint256)", surfaces)
         self.assertEqual([h.name for h in hits], ["depositFor"])
-        self.assertTrue(hits[0].file.endswith("MarginClearinghouse.sol"))
+        self.assertTrue(hits[0].file.endswith("MarginRouter.sol"))
 
     def test_commit_order_maps(self):
         surfaces = [
             Surface(
-                file="src/OrderRouter.sol",
+                file="src/OrderBook.sol",
                 line=88,
-                name="commitOrder",
+                name="commit",
                 kind="function",
                 language="solidity",
                 entry=True,
             ),
         ]
-        self.assertTrue(_match_surfaces("OrderRouter.commitOrder(OrderV3Types.OrderRequest)", surfaces))
+        self.assertTrue(_match_surfaces("OrderBook.commit(OrderRequest)", surfaces))
 
     def test_empty_entry_matches_nothing(self):
         surfaces = [Surface(file="src/A.sol", line=1, name="deposit", kind="function", language="solidity")]

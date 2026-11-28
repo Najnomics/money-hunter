@@ -3,8 +3,9 @@
 Ranked mutator × sink patterns so never-generated fill names a mechanism
 (instead of a generic "fn can move var" CSV row) and Gate 3 queues it.
 
-Worded without a specific protocol's types. Tokens such as executionWindow
-and freeSettlement are ordinary value-bearing names, not a contest answer key.
+Templates use *classes* of names (settle, commit, delay, residual), not a
+contest ABI. Delay-bound tokens are collected from the target source, not
+injected from a prior contest.
 """
 from __future__ import annotations
 
@@ -28,24 +29,36 @@ def _re(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern, re.I)
 
 
-# Delay-bound names the cartesian must always include even when Phase 2 vocab
-# omitted them (99136: no executionWindow var).
-DELAY_BOUND_VARS: tuple[str, ...] = (
-    "executionWindow",
-    "executionWindowSeconds",
-    "minPublishTime",
-    "orderSettlementWindow",
-    "minDelay",
+# Names that *look like* delay/window bounds. Used only to classify tokens
+# that already exist on the target, never to invent vocab.
+DELAY_CLASS_RE = re.compile(
+    r"(window|delay|deadline|timelock|minAge|maxAge|heartbeat|staleness|publishTime)",
+    re.I,
 )
 
 PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
     PairTemplate(
+        id="reclaimable-mark-in-nav",
+        family="refundable-receipt-in-nav",
+        fn_re=_re(r"settle|reconcile|harvest|convert|deposit|redeem|mint"),
+        var_re=_re(r"sharePrice|totalAssets|\bnav\b|rebate|accrued|fee|receipt|yield"),
+        statement=(
+            "`{fn}` prices shares from a NAV/`{var}` that still contains a "
+            "reclaimable receipt, rebate, or mark a later action can return."
+        ),
+        prediction=(
+            "Introduce a reclaimable mark in `{var}`, let an outsider transact "
+            "through `{fn}`, then reclaim. If share price moved with the "
+            "reclaimable amount, conservation broke."
+        ),
+    ),
+    PairTemplate(
         id="pledge-vs-redemption",
         family="refundable-receipt-in-nav",
-        fn_re=_re(r"settle"),
-        var_re=_re(r"pledge"),
+        fn_re=_re(r"settle|redeem|claim|withdraw"),
+        var_re=_re(r"pledge|escrow|reserved|locked"),
         statement=(
-            "Uncollected pledged PnL sitting in `{var}` can fund a `{fn}` "
+            "Uncollected pledged or reserved value in `{var}` can fund a `{fn}` "
             "redemption of another cohort."
         ),
         prediction=(
@@ -56,58 +69,13 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
         ),
     ),
     PairTemplate(
-        id="reclaimable-mark-in-nav",
-        family="refundable-receipt-in-nav",
-        fn_re=_re(r"settle|reconcile"),
-        var_re=_re(r"sharePrice|totalAssets|\bnav\b|rebate|accrued"),
-        statement=(
-            "`{fn}` prices shares from a NAV/`{var}` that still contains a "
-            "reclaimable receipt, rebate, or mark a later close can return."
-        ),
-        prediction=(
-            "Introduce a reclaimable mark in `{var}`, let an outsider transact "
-            "through `{fn}`, then reclaim. If share price moved with the "
-            "reclaimable amount, conservation broke."
-        ),
-    ),
-    PairTemplate(
-        id="unclamped-rebate",
-        family="refundable-receipt-in-nav",
-        fn_re=_re(r"executeOpen|executeClose|withdraw|_applyOpen"),
-        var_re=_re(r"rebate"),
-        statement=(
-            "`{fn}` pays or waives `{var}` without a lifetime floor, so a "
-            "depth collapse or partial close extracts more than was accrued."
-        ),
-        prediction=(
-            "Open or close at changing depth while measuring `{var}`. If the "
-            "rebate is unclamped or a withdraw waives a positive charge, the "
-            "hypothesis holds."
-        ),
-    ),
-    PairTemplate(
-        id="partial-close-claim",
-        family="refundable-receipt-in-nav",
-        fn_re=_re(r"executeClose"),
-        var_re=_re(r"claim"),
-        statement=(
-            "A partial `{fn}` nets `{var}` so the residual is stripped to a "
-            "dust floor instead of remaining with the trader."
-        ),
-        prediction=(
-            "Partially close while `{var}` is positive. If the residual claim "
-            "collapses to a minimum, the hypothesis holds."
-        ),
-    ),
-    PairTemplate(
-        id="owner-pool-cash-optionality",
+        id="queued-order-optionality",
         family="delayed-order-optionality",
-        fn_re=_re(r"execute(Order|Open|Close)|executeLiquidation"),
-        var_re=_re(r"freeSettlement|freeBalance|poolCash"),
+        fn_re=_re(r"commit|execute|cancel|expire|fill|withdraw|liquidate"),
+        var_re=_re(r"freeBalance|freeAssets|locked|margin|queued|pending"),
         statement=(
-            "After the fill price is public, `{fn}` still reads live `{var}`, "
-            "so owner/pool cash or a liquidation cleanup can void or revive a "
-            "pinned order."
+            "After a price or fill is public, `{fn}` still reads live `{var}`, "
+            "so a side door can void or revive a pinned order."
         ),
         prediction=(
             "Commit an order, publish the price, mutate `{var}`, then `{fn}`. "
@@ -116,43 +84,14 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
         ),
     ),
     PairTemplate(
-        id="increase-vs-close",
-        family="delayed-order-optionality",
-        fn_re=_re(r"commit"),
-        var_re=_re(r"freeSettlement|freeBalance"),
-        statement=(
-            "A queued `{fn}` increase or close admitted against live `{var}` "
-            "can void a previously committed opposite intent."
-        ),
-        prediction=(
-            "Commit a close, then `{fn}` an increase (or the reverse) and "
-            "watch `{var}`. If the first intent dies after the price is "
-            "public, the hypothesis holds."
-        ),
-    ),
-    PairTemplate(
-        id="settle-claim-option",
-        family="delayed-order-optionality",
-        fn_re=_re(r"settleTraderClaim|settle.*Claim"),
-        var_re=_re(r"freeSettlement|freeBalance"),
-        statement=(
-            "`{fn}` after the pinned price is public can fill or void a queued "
-            "open by moving `{var}`."
-        ),
-        prediction=(
-            "Pin a price, then `{fn}` and measure `{var}`. If the queued open "
-            "becomes optional, the hypothesis holds."
-        ),
-    ),
-    PairTemplate(
         id="window-delay-bound",
         family="delayed-order-optionality",
-        fn_re=_re(r"commit|execute"),
-        var_re=_re(r"executionWindow|minDelay|minPublishTime|orderSettlementWindow"),
+        fn_re=_re(r"commit|execute|queue|schedule"),
+        var_re=_re(r"window|delay|deadline|timelock|publishTime"),
         statement=(
-            "Trader-set `{var}` on `{fn}` is a free option: the fill can sit "
-            "on the first tick with no minimum delay, or stretch until a "
-            "favorable print."
+            "Trader- or keeper-set `{var}` on `{fn}` is a free option: the fill "
+            "can sit on the first eligible tick with no minimum delay, or stretch "
+            "until a favorable print."
         ),
         prediction=(
             "Commit with `{var}` at its minimum, then take the first eligible "
@@ -161,46 +100,28 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
         ),
     ),
     PairTemplate(
-        id="pending-open-nav",
+        id="pending-liability-in-nav",
         family="delayed-order-optionality",
-        fn_re=_re(r"settle"),
+        fn_re=_re(r"settle|convert|redeem"),
         var_re=_re(r"sharePrice|totalAssets|\bnav\b"),
         statement=(
             "`{fn}` prices `{var}` without the liability of committed but "
-            "unexecuted opens, so an epoch can refund a losing queued trade "
-            "or ignore it in NAV."
+            "unexecuted actions, so an epoch can ignore a pending loss."
         ),
         prediction=(
-            "Commit an open, call `{fn}` before execution, and measure `{var}`. "
-            "If NAV ignores the pending liability or the epoch cancels the "
-            "open, the hypothesis holds."
-        ),
-    ),
-    PairTemplate(
-        id="protection-side-door",
-        family="delayed-order-optionality",
-        fn_re=_re(r"retry|protect|_arm|assess|evaluate"),
-        var_re=_re(r"freeSettlement|rebate|degradedMode|mode"),
-        statement=(
-            "`{fn}` after a parent fill or commit can consume a latched "
-            "protection, collect carry, or ignore queued size while `{var}` "
-            "still moves."
-        ),
-        prediction=(
-            "Fill or commit, then `{fn}` before the owner amends. If `{var}` "
-            "or the protection state changes against the committed terms, "
-            "the hypothesis holds."
+            "Commit an open or similar liability, call `{fn}` before execution, "
+            "and measure `{var}`. If NAV ignores the pending liability, the "
+            "hypothesis holds."
         ),
     ),
     PairTemplate(
         id="watermark-rotation",
         family="oracle-staleness-calendar-watermark",
-        fn_re=_re(r"apply|rotate|config"),
-        var_re=_re(r"acceptedBasket|watermark|configHash|basket"),
+        fn_re=_re(r"update|rotate|config|set|apply"),
+        var_re=_re(r"oracle|price|watermark|roundId|feed|basket|heartbeat|maxAge"),
         statement=(
-            "`{fn}` resets or reuses `{var}` so a rotation, calendar override, "
-            "or batch cache drops per-source watermarks or keys off the newest "
-            "component time."
+            "`{fn}` resets or reuses `{var}` so a rotation or calendar override "
+            "drops per-source watermarks or keys off the newest component time."
         ),
         prediction=(
             "Rotate or override a feed, then read `{var}` through `{fn}`. If a "
@@ -210,67 +131,51 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
     PairTemplate(
         id="first-tick-staleness",
         family="oracle-staleness-calendar-watermark",
-        fn_re=_re(r"commit|execute"),
-        var_re=_re(r"acceptedBasket|minPublishTime|basket"),
+        fn_re=_re(r"commit|execute|update|publish"),
+        var_re=_re(r"oracle|price|publishTime|staleness|maxAge|roundId"),
         statement=(
-            "`{fn}` fills `{var}` at the first post-commit tick, which can be "
-            "a scheduled-release stale print, a confidence shift, or a freeze "
-            "mark older than commit."
+            "`{fn}` consumes `{var}` at the first post-commit tick, which can be "
+            "a scheduled-release stale print or a freeze older than commit."
         ),
         prediction=(
-            "Commit inside a release second (or freeze), then `{fn}` and read "
-            "`{var}`. If the accepted tick is predictably stale, the hypothesis "
-            "holds."
+            "Commit, then `{fn}` on a tick that is predictably stale. If the "
+            "accepted tick is older than the commit watermark, the hypothesis holds."
         ),
     ),
     PairTemplate(
-        id="zero-senior-head",
+        id="hwm-reset",
         family="hwm-recap-accounting",
-        fn_re=_re(r"settle"),
-        var_re=_re(r"seniorPrincipal|principal"),
-        statement=(
-            "A zero-value Senior head on `{fn}` defers the other tranche's exit "
-            "or strands a fee on the seed floor while `{var}` stays stuck."
-        ),
-        prediction=(
-            "Drive `{var}` to a dust/zero head, then `{fn}`. If the other "
-            "tranche cannot exit, the hypothesis holds."
-        ),
-    ),
-    PairTemplate(
-        id="gross-pending-revenue",
-        family="hwm-recap-accounting",
-        fn_re=_re(r"reconcile|assign"),
-        var_re=_re(r"unassigned|highWaterMark|hwm"),
+        fn_re=_re(r"settle|reconcile|assign|recap"),
+        var_re=_re(r"highWater|hwm|unassigned|residual|principal|tranche"),
         statement=(
             "`{fn}` books `{var}` gross of payouts, overwrites a high-water "
-            "mark, or credits the wrong cohort while Senior is below HWM."
+            "mark, or credits the wrong cohort after a recap or wipe."
         ),
         prediction=(
-            "Reconcile or assign twice (including a zero-NAV bootstrap) and "
+            "Recap or assign twice (including a zero-NAV bootstrap) and "
             "measure `{var}`. If the second pass moves value across cohorts, "
             "the hypothesis holds."
         ),
     ),
     PairTemplate(
-        id="admission-backing",
+        id="false-emergency",
         family="false-emergency-mode",
-        fn_re=_re(r"executeOpen|evaluateOpen|renounce"),
-        var_re=_re(r"degradedMode|emergency|mode"),
+        fn_re=_re(r"close|open|pause|renounce|liquidate|execute"),
+        var_re=_re(r"degraded|emergency|paused|insolvent|mode"),
         statement=(
-            "`{fn}` treats marked gains as cash backing for `{var}`, or a "
-            "renounce/hedged close latches the mode without a solvency event."
+            "`{fn}` latches `{var}` from marked (unrealized) gains, a hedged "
+            "pair, or an ownership change without a cash solvency event."
         ),
         prediction=(
-            "Open against marked (unrealized) backing or renounce ownership, "
-            "then read `{var}`. If the latch fires while cash is intact (or "
-            "fails when cash is gone), the trigger is false."
+            "Open an offsetting pair or deposit marked gains as backing, then "
+            "read `{var}`. If the latch fires while cash is intact (or fails "
+            "when cash is gone), the trigger is false."
         ),
     ),
     PairTemplate(
         id="share-overflow-freeze",
         family="share-supply-overflow",
-        fn_re=_re(r"settle|quote|convert|mint|deposit"),
+        fn_re=_re(r"settle|quote|convert|mint|deposit|redeem"),
         var_re=_re(r"totalSupply|share"),
         statement=(
             "`{fn}` plus virtual-offset arithmetic near integer max freezes "
@@ -279,6 +184,21 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
         prediction=(
             "Drive `{var}` to near type max via fee-share or near-zero "
             "principal, then `{fn}`. If conversion reverts, the freeze is real."
+        ),
+    ),
+    PairTemplate(
+        id="access-control-mutator",
+        family="false-emergency-mode",
+        fn_re=_re(r"renounce|transferOwnership|grantRole|setAdmin|pause"),
+        var_re=_re(r"owner|admin|role|paused|mode"),
+        statement=(
+            "`{fn}` changes `{var}` without the intended privilege or leaves a "
+            "permissionless path to freeze the protocol."
+        ),
+        prediction=(
+            "Call `{fn}` from an unprivileged actor (or after a partial "
+            "renounce) and read `{var}`. If the mode or admin slot moves, the "
+            "hypothesis holds."
         ),
     ),
 )
@@ -306,11 +226,6 @@ def family_sink_tokens() -> tuple[str, ...]:
                 continue
             seen.add(key)
             names.append(token)
-    for token in DELAY_BOUND_VARS:
-        key = token.lower()
-        if key not in seen:
-            seen.add(key)
-            names.append(token)
     return tuple(names)
 
 
@@ -319,3 +234,7 @@ def template_rank_bonus(function: str, var: str) -> int:
     if template is None:
         return 0
     return 20
+
+
+def is_delay_bound_name(name: str) -> bool:
+    return bool(DELAY_CLASS_RE.search(name or ""))

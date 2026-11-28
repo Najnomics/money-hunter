@@ -1,6 +1,9 @@
 # Blind2 miss → root cause → fix → test
 
-Inventory of every unique paid finding Blind2 dropped (`origin/cursor/plether-blind2` `SCORE.md` + named rows in `LEDGER.md`). Machine-readable twin: `tests/plether_misses.py`.
+**Superseded as live methodology.** See `LEAKAGE.md`. The default tools no longer
+import this catalog. Machine-readable twin (archive): `findings/plether-blind3/archive/plether_misses.py`.
+
+Inventory of every unique paid finding Blind2 dropped (`origin/cursor/plether-blind2` `SCORE.md` + named rows in `LEDGER.md`).
 
 **Never submit.** A Plether re-run after these patches is a regression fixture, not a clean recall measurement (see `APEX-IMPROVEMENTS.md`).
 
@@ -69,7 +72,7 @@ Selected from `(function, var, family)` tokens only. No finding ids in the gener
 | 53 | Non-zero VPI + `protocolShareBps: 1000`, dedicated `TREASURY`, `zero_vpi` zeros execution fees and remaining treasury credits | `test_zero_vpi_also_drops_protocol_treasury_credits`, `test_sequence_helpers_cover_protection_state_and_share_price` | sharePrice/treasury probes that were confounded with keeper identity or leftover directional PnL |
 | 54 | `g3_overlay.redeem_controller` — `requestRedeem` requires `controller == owner`; act plants a 1-share full-balance head | `test_request_redeem_uses_controller_overlay` | Third-party redeem enqueue under another controller that ERC-7540 claims then hide |
 
-Tests: `tests/test_g3_sequence.py`, `tests/test_g3_poc_generator.py`, `tests/test_g3_overlay.py`, plus `tests/test_plether_recall.py` and `tests/test_recall_gates.py`.
+Tests: `tests/test_g3_sequence.py`, `tests/test_g3_poc_generator.py`, `tests/test_g3_overlay.py`, `tests/test_recall_gates.py`. Archived Plether replay: `findings/plether-blind3/archive/`.
 
 SCORE-L stops at 62/63. **99663** (`executeClose × sharePrice`) stays open: pin and `zero_vpi` both move `convertToAssets(1e18)` by ~3-atom virtual-share dust.
 
@@ -143,4 +146,4 @@ SCORE-L stops at 62/63. **99663** (`executeClose × sharePrice`) stays open: pin
 
 ## Counts
 
-Catalog `tests/plether_misses.py` asserts 63 rows, 20 killed, 42 pair-only, 1 never-generated, and the six wrongly killed crits.
+Catalog `findings/plether-blind3/archive/plether_misses.py` asserts 63 rows, 20 killed, 42 pair-only, 1 never-generated, and the six wrongly killed crits.

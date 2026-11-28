@@ -6,7 +6,7 @@ Root causes ranked by impact on that miss. Items 1–10 are on `cursor/recall-fi
 
 ## Honest caveat (read this before re-running Plether)
 
-The hunter families, bundled `data/intel-patterns/` cards, and default vault battery were **derived from the Plether unique paid set and then rewritten as protocol-agnostic patterns**. After this patch, a Plether re-run is **not a clean recall measurement**: the harness now contains the answer-key families (NAV vs reclaimable receipts, delayed-order optionality, share-supply overflow, HWM/recap, oracle watermark/calendar, false emergency mode). Use a *different* contest to measure recall. Plether remains useful as a regression fixture for matcher/slither/coverage bugs, not as a blinded score.
+The hunter families, bundled `data/intel-patterns/` cards, and default vault battery were **derived from the Plether unique paid set and then rewritten as protocol-agnostic patterns**. After that patch, a Plether re-run is **not a clean recall measurement**. The generalization branch (`LEAKAGE.md`) strips contest ABI, finding IDs, overlays, and vocab injection from the default tools. Measure recall on a *different* contest (`EVAL-HELDOUT.md`). `harness/g3_plether` is archive-only.
 
 ## 1. Hunter hypothesis space never included the winning families (impact: 62/63 never generated)
 
@@ -123,9 +123,9 @@ Would have helped known-issue indexing more than 97591 specifically; together wi
 - `tests/test_intel_pdf.py` — bundled intel, PDF ingest, family seeding, default vault battery (no protocol-specific names)
 - `tests/test_never_generated.py` — cartesian fill, getters skipped, already-covered pairs skipped, `_` internals and constants dropped
 - `tests/test_recall_gates.py` — freeze-is-impact G4, distinguishing vs happy-path/code-fact G3, per-variant family kills, public cartesian G3 queue, ABI-over-internal ranking, excerpt→in-scope mapping before wrong-protocol kill
-- `tests/test_plether_recall.py` — one regression per Blind2 miss (6 wrongly killed crits, highs 97628/97590, every other killed M/L, all 42 pair-only, never-generated 99136)
+- `findings/plether-blind3/archive/plether_recall_tests.py` — historical replay of Blind2 misses (not run in CI)
 - `tests/test_g3_execute.py` — forge execute=true confirms overflow freeze and 99136 window attack; Gate 4 verifies
-- `tests/plether_misses.py` — catalog of the 63 drops (gate, locus, family, kill text)
+- `findings/plether-blind3/archive/plether_misses.py` — catalog of the 63 drops (historical)
 
 ## Top 15 (summary)
 

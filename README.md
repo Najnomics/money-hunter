@@ -15,7 +15,7 @@ It is domain-agnostic: web APIs, EVM, Solana, Move, native binaries, or a mix.
 
 Money Hunter is a fork of [shaedy-apex-core](https://github.com/Najnomics/shaedy-apex-core).
 
-Recall on the Immunefi Plether contest pin `a82d4fe`: **62/63**. See [SCORE-L](findings/plether-blind3/SCORE-L.md). [FALSIFY-K](findings/plether-blind3/FALSIFY-K.md) re-checked 32 of those IDs as HOLD. Generic pipeline improvements are in [FIXES.md](findings/plether-blind3/FIXES.md).
+The Immunefi Plether pin `a82d4fe` 62/63 figure is a **closed-book regression**, not a measure of general review ability. See [LEAKAGE.md](LEAKAGE.md) and [EVAL-HELDOUT.md](EVAL-HELDOUT.md). Historical campaign dumps remain under `findings/plether-*`.
 
 ## The idea in one picture
 

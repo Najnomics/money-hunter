@@ -89,6 +89,6 @@ class ExecuteQueuedInput(ApexModel):
     timeout_seconds: int = Field(120, ge=5, le=3600)
     max_run: int = Field(96, ge=1, le=200, description="Cap how many prepared G3 rows to execute.")
     include_named_open: bool = Field(
-        True,
-        description="Also execute a distinguishing forge test for each NAMED_OPEN catalog row.",
+        False,
+        description="Unused. Kept for CLI compatibility; named contest catalogs are not executed.",
     )
