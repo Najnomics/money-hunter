@@ -53,7 +53,9 @@ HIGH_EV_MUTATOR_RE = re.compile(
     r"claim|stake|unstake|borrow|repay|close|cancel|fill|"
     r"commit|assign|reconcile|apply|"
     r"rotate|recap|renounce|request|pause|queue|"
-    r"multicall|compensate|seize|auction|unstake|trade)",
+    r"multicall|compensate|seize|auction|unstake|trade|"
+    r"notify|checkpoint|migrate|slash|wrap|unwrap|skim|vest|"
+    r"unlock|rescue|recover|donate|permit)",
     re.I,
 )
 # Internal helpers stay enumerable but must not crowd the G3 top-N ahead of

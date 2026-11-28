@@ -144,7 +144,7 @@ def _finding_functions(finding: dict[str, str], mutators: set[str]) -> set[str]:
             titled.add(fn)
     if titled:
         return titled
-    body = (finding.get("body") or "")[:1200]
+    body = (finding.get("body") or "")[:4000]
     names = {m.group(1).lower() for m in IDENT_RE.finditer(body)}
     names |= {m.group(1).lower() for m in BARE_FN_RE.finditer(body)}
     return names & mutators
@@ -238,7 +238,7 @@ def run_split(split: str, *, mode: str, allow_test: bool = False) -> dict[str, A
     for row in contests_for(split):
         try:
             repo = clone_contest(row)
-            scan = scan_root(repo, top_n=80, mode=mode)
+            scan = scan_root(repo, top_n=120, mode=mode)
             findings = fetch_findings(row, allow_test=allow_test)
             scored = score_scan(scan, findings)
         except Exception as exc:  # noqa: BLE001 — keep the rest of the split

@@ -28,3 +28,4 @@ Notes from iter 0:
 | Iter | Change | Train recall | Train FP | Val recall | Val FP | Keep? |
 |---|---|---|---:|---|---:|---|
 | 1 | Generic scorer: title token ∩ ABI mutator; body `foo(`; mechanism fallback from function/var tokens; broader access-control phrasing | 49/529 (0.093) | 912 | 3/95 (0.032) | 161 | yes |
+| 2 | Deeper queue (3 vars/fn, top 120) and more HIGH_EV verbs (`notify`, `checkpoint`, `migrate`, `slash`, `wrap`/`unwrap`, `skim`, `vest`, `rescue`/`recover`, `donate`, `permit`). Dropped `sync` because it matched `_syncIndex`. | 52/529 (0.098) | 1015 | 4/95 (0.042) | 215 | yes |

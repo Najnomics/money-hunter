@@ -124,7 +124,7 @@ def scan_root(root: Path, top_n: int = 80, mode: str = "cleaned") -> dict[str, A
     per_fn: dict[str, int] = {}
     for row in pairs:
         fn = str(row["function"]).lower()
-        if per_fn.get(fn, 0) >= 2:
+        if per_fn.get(fn, 0) >= 3:
             continue
         per_fn[fn] = per_fn.get(fn, 0) + 1
         queued.append(row)
