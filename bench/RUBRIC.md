@@ -13,7 +13,8 @@ Accepted evidence, in order:
 
 1. A backticked identifier in the finding title (`foo`, `Contract.foo`, `Contract::foo`).
 2. A `foo(` token in the title.
-3. If the title names no mutator, a backticked mutator in the first 1,200 characters of the finding body that exists on the scanned ABI.
+3. If the title names no mutator, a backticked mutator or `foo(` token in the first 4,000 characters of the finding body that exists on the scanned ABI.
+4. If still unnamed, a whole-word ABI mutator token of length ≥ 4 in the title (`withdraw`, not `executeWithdraw`).
 
 The identifier must equal the candidate `function` after case fold. Prefixes
 such as `execute` + `Foo` do not match `Foo`. `test_*` names never count.
