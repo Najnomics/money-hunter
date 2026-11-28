@@ -29,7 +29,10 @@ STORAGE_RE = re.compile(
     r"(?:mapping\s*\([^;{]+\)\s*|\b(?:uint256|int256|uint128|uint64|uint32|int128|bool|address)\b)\s+"
     r"(?:(?:public|internal|private|constant|immutable)\s+)*([A-Za-z_]\w*)",
 )
-SKIP_DIR = {".git", "lib", "node_modules", "out", "cache", "artifacts", "broadcast", ".apex"}
+SKIP_DIR = {
+    ".git", "lib", "node_modules", "out", "cache", "artifacts", "broadcast", ".apex",
+    "test", "tests", "script", "scripts", "mock", "mocks", "forge-std",
+}
 
 
 def iter_source(root: Path, exts: tuple[str, ...] = (".sol", ".vy")) -> Iterable[Path]:
@@ -47,6 +50,8 @@ def extract_functions(text: str) -> list[str]:
     for match in FN_RE.finditer(text):
         name = match.group(1)
         if name.lower() in seen:
+            continue
+        if name.lower().startswith("test"):
             continue
         seen.add(name.lower())
         names.append(name)
@@ -67,7 +72,7 @@ def extract_vars(text: str) -> list[str]:
     return names
 
 
-def scan_root(root: Path, top_n: int = 80) -> dict[str, Any]:
+def scan_root(root: Path, top_n: int = 80, mode: str = "cleaned") -> dict[str, Any]:
     root = Path(root).resolve()
     mutators: list[dict] = []
     variables: list[str] = []
@@ -96,10 +101,13 @@ def scan_root(root: Path, top_n: int = 80) -> dict[str, Any]:
     for surface in mutators:
         fn = surface["name"]
         for var in variables:
-            template = match_pair_template(fn, var)
+            template = None if mode == "baseline" else match_pair_template(fn, var)
             family = template.family if template else ""
             rank = pair_rank(fn, var, surface)
-            if not template and not HIGH_EV_MUTATOR_RE.search(fn):
+            if mode == "baseline":
+                if not HIGH_EV_MUTATOR_RE.search(fn):
+                    continue
+            elif not template and not HIGH_EV_MUTATOR_RE.search(fn):
                 continue
             pairs.append(
                 {
@@ -112,7 +120,16 @@ def scan_root(root: Path, top_n: int = 80) -> dict[str, Any]:
                 }
             )
     pairs.sort(key=lambda row: -int(row["rank"]))
-    queued = pairs[:top_n]
+    queued = []
+    per_fn: dict[str, int] = {}
+    for row in pairs:
+        fn = str(row["function"]).lower()
+        if per_fn.get(fn, 0) >= 2:
+            continue
+        per_fn[fn] = per_fn.get(fn, 0) + 1
+        queued.append(row)
+        if len(queued) >= top_n:
+            break
 
     family_hits: dict[str, int] = {fam.id: 0 for fam in PROTOCOL_FAMILIES}
     for row in queued:
@@ -121,6 +138,7 @@ def scan_root(root: Path, top_n: int = 80) -> dict[str, Any]:
 
     return {
         "root": str(root),
+        "mode": mode,
         "files": files,
         "mutators": [m["name"] for m in mutators],
         "variables": variables,
@@ -140,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args[0])
     top_n = 80
     out: Path | None = None
+    mode = "cleaned"
     i = 1
     while i < len(args):
         if args[i] == "--top" and i + 1 < len(args):
@@ -150,8 +169,12 @@ def main(argv: list[str] | None = None) -> int:
             out = Path(args[i + 1])
             i += 2
             continue
+        if args[i] == "--baseline":
+            mode = "baseline"
+            i += 1
+            continue
         i += 1
-    report = scan_root(root, top_n=top_n)
+    report = scan_root(root, top_n=top_n, mode=mode)
     blob = json.dumps(report, indent=2)
     if out:
         out.write_text(blob, encoding="utf-8")

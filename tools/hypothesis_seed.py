@@ -52,7 +52,8 @@ HIGH_EV_MUTATOR_RE = re.compile(
     r"(deposit|redeem|mint|burn|withdraw|execute|settle|liquidat|harvest|"
     r"claim|stake|unstake|borrow|repay|close|cancel|fill|"
     r"commit|assign|reconcile|apply|"
-    r"rotate|recap|renounce|request|pause|queue)",
+    r"rotate|recap|renounce|request|pause|queue|"
+    r"multicall|compensate|seize|auction|unstake|trade)",
     re.I,
 )
 # Internal helpers stay enumerable but must not crowd the G3 top-N ahead of
@@ -372,6 +373,11 @@ def is_public_mutator(surface: dict) -> bool:
     """
     name = str(surface.get("name") or "")
     if not name or name.lower() in SKIP_FNS:
+        return False
+    if name.lower().startswith("test"):
+        return False
+    file = str(surface.get("file") or "")
+    if re.search(r"(^|/)(test|tests|script|scripts|mock|mocks)(/|$)", file.replace("\\", "/"), re.I):
         return False
     if CONSTANT_RE.match(name):
         return False

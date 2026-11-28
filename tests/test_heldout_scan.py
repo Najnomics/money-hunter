@@ -28,11 +28,18 @@ class HeldoutScanTests(unittest.TestCase):
             root = Path(tmp)
             (root / "src").mkdir()
             (root / "src" / "Vault.sol").write_text(VAULT, encoding="utf-8")
+            (root / "test").mkdir()
+            (root / "test" / "Vault.t.sol").write_text(
+                "contract VaultTest { function test_deposit_fuzz() public {} function harvest() public {} }\n",
+                encoding="utf-8",
+            )
             report = scan_root(root, top_n=20)
         names = {row["function"] for row in report["queued"]}
         self.assertIn("deposit", names)
         self.assertIn("settle", names)
         self.assertNotIn("previewDeposit", names)
+        self.assertNotIn("test_deposit_fuzz", names)
+        self.assertNotIn("harvest", names)
         vars_ = set(report["variables"])
         self.assertIn("sharePrice", vars_)
         self.assertIn("minDelay", vars_)

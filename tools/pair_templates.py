@@ -117,8 +117,8 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
     PairTemplate(
         id="watermark-rotation",
         family="oracle-staleness-calendar-watermark",
-        fn_re=_re(r"update|rotate|config|set|apply"),
-        var_re=_re(r"oracle|price|watermark|roundId|feed|basket|heartbeat|maxAge"),
+        fn_re=_re(r"updateOracle|rotate|setFeed|heartbeat|publish"),
+        var_re=_re(r"oracle|price|watermark|roundId|feed|heartbeat|maxAge"),
         statement=(
             "`{fn}` resets or reuses `{var}` so a rotation or calendar override "
             "drops per-source watermarks or keys off the newest component time."
@@ -184,6 +184,80 @@ PAIR_TEMPLATES: tuple[PairTemplate, ...] = (
         prediction=(
             "Drive `{var}` to near type max via fee-share or near-zero "
             "principal, then `{fn}`. If conversion reverts, the freeze is real."
+        ),
+    ),
+    PairTemplate(
+        id="liquidation-incentive",
+        family="false-emergency-mode",
+        fn_re=_re(r"liquidat"),
+        var_re=_re(r"collateral|debt|bonus|profit|incentive|health|remainder|principal"),
+        statement=(
+            "`{fn}` mis-prices `{var}` so liquidation is unprofitable, skips a "
+            "partial size, or leaves remainder/collateral with the wrong party."
+        ),
+        prediction=(
+            "Create an underwater position (including a large and a dust size), "
+            "call `{fn}`, and measure `{var}`. If the liquidator cannot profit "
+            "or leftover collateral is stranded, the hypothesis holds."
+        ),
+    ),
+    PairTemplate(
+        id="fee-conservation",
+        family="refundable-receipt-in-nav",
+        fn_re=_re(r"swap|sell|buy|compensate|repay|auction|trade|harvest"),
+        var_re=_re(r"fee|cash|credit|debt"),
+        statement=(
+            "`{fn}` realizes or skips `{var}` so protocol/DAO fees or a swap "
+            "cash amount are not conserved."
+        ),
+        prediction=(
+            "Drive `{fn}` on an exact-out and an exact-in path and snapshot "
+            "`{var}`. If the fee or cash delta does not match the quoted "
+            "schedule, the hypothesis holds."
+        ),
+    ),
+    PairTemplate(
+        id="oracle-liveness",
+        family="oracle-staleness-calendar-watermark",
+        fn_re=_re(r"getPrice|latestRound|oracle|price"),
+        var_re=_re(r"sequencer|uptime|heartbeat|startedAt|answeredInRound|price"),
+        statement=(
+            "`{fn}` reads `{var}` without requiring the sequencer/uptime/"
+            "heartbeat to be live, so a stale or L2-down tick is treated as cash."
+        ),
+        prediction=(
+            "Force `{var}` into a down or unanswered round, then `{fn}`. If a "
+            "price is still accepted, the liveness check is missing."
+        ),
+    ),
+    PairTemplate(
+        id="batch-leftover-flag",
+        family="delayed-order-optionality",
+        fn_re=_re(r"multicall|batch|execute"),
+        var_re=_re(r"flag|lock|reentrancy|status|pending"),
+        statement=(
+            "`{fn}` leaves `{var}` set across calls in a batch, so later hops "
+            "see a stale privilege or skip a check."
+        ),
+        prediction=(
+            "Run a two-hop `{fn}` that should clear `{var}` between hops. If "
+            "the second hop still sees the flag, the hypothesis holds."
+        ),
+    ),
+    PairTemplate(
+        id="config-admin-mutator",
+        family="false-emergency-mode",
+        fn_re=_re(r"set[A-Z]|reset|grant|revoke|initialize"),
+        var_re=_re(r"owner|admin|role|config|vault|feed|stake"),
+        statement=(
+            "`{fn}` is missing on a live path, or is callable without the "
+            "intended admin, so `{var}` stays default or moves under an "
+            "unprivileged caller."
+        ),
+        prediction=(
+            "Call `{fn}` as an outsider and as the documented admin; omit it "
+            "from a deployment sequence. If `{var}` is wrong in either case, "
+            "the hypothesis holds."
         ),
     ),
     PairTemplate(
