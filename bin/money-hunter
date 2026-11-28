@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # Stable launcher for Money Hunter.
 #
+# Default review shape (one target per run): MAP every public mutator ->
+# per-function table (shared helpers get a row per caller) -> executed
+# sandbox test per plausible candidate -> commit candidates before any
+# external finding catalog. Full text: docs/DEPTH.md
+#
 # Examples:
+#   ./bin/money-hunter --workflow
 #   ./bin/money-hunter --list
 #   ./bin/money-hunter 0 parse_scope --workspace /target --repos .
 #   ./bin/money-hunter --mcp
@@ -10,6 +16,10 @@
 set -euo pipefail
 
 CORE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [ "${1:-}" = "--workflow" ]; then
+  exec cat "$CORE/docs/DEPTH.md"
+fi
 
 if [ -x "$CORE/.venv/bin/python" ]; then
   PY="$CORE/.venv/bin/python"

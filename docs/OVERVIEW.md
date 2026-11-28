@@ -29,14 +29,15 @@ Many automated audits jump from “read some code” to “run a scanner” to �
 finding.” That creates confident nonsense. Money Hunter forces this order:
 
 1. **Agree on the rules** — what is in scope, what is forbidden, what the system
-   promises.
+   promises. One target per run (`docs/DEPTH.md`).
 2. **Read the documentation first** — understand intent before implementation.
-3. **Build a model** — flows, actors, state, invariants.
+3. **Build a MAP** — every public/external mutator, roles, value flows,
+   invariants. Shared helpers get a review row per caller.
 4. **Open the code and find divergences** — where the model and reality differ.
 5. **Analyze each divergence with the right specialist lens** — math, state,
-   trust, or reverse engineering.
+   trust, or reverse engineering. Every public mutator is its own row.
 6. **Run an experiment** — a hypothesis without executed evidence is only a
-   candidate.
+   candidate. Commit candidates before opening any external finding catalog.
 7. **Try to disprove it** — then report only what survived.
 
 ## The most important idea: evidence labels

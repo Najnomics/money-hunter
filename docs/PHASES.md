@@ -3,6 +3,12 @@
 Each phase answers one question and leaves one artifact. A tool from phase N
 will refuse to run until every earlier gate is complete.
 
+The default **depth** campaign (one target per run) is `docs/DEPTH.md`:
+map every public/external mutator, give each mutator its own review row
+(including callers of a shared helper), execute a distinguishing test per
+plausible candidate, and commit candidates before opening any external
+finding catalog.
+
 > The default `core` toolset exposes one grouped tool per phase. Names below
 > such as `parse_scope` are **actions** inside `phase0_ground`, not separate
 > MCP tools. Use `APEX_TOOLSET=full` for the legacy one-tool-per-action names.

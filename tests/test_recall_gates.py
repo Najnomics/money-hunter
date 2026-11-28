@@ -304,9 +304,9 @@ class PublicCartesianQueueTests(unittest.TestCase):
 
     def test_public_entrypoint_outranks_settlement_internal(self):
         public = pair_rank(
-            "commitOrder",
-            "executionWindow",
-            {"name": "commitOrder", "entry": True},
+            "commit",
+            "minDelay",
+            {"name": "commit", "entry": True},
         )
         internal = pair_rank(
             "_applyLiquidationSettlementPlan",
@@ -320,7 +320,7 @@ class PublicCartesianQueueTests(unittest.TestCase):
         )
         self.assertTrue(is_internal_helper("_applyLiquidationSettlementPlan"))
         self.assertTrue(is_internal_helper("settlementApplyCarryAndMark"))
-        self.assertFalse(is_internal_helper("commitOrder"))
+        self.assertFalse(is_internal_helper("commit"))
         self.assertGreater(public, internal)
         self.assertGreater(public, settlement)
 

@@ -21,6 +21,7 @@ The default `core` toolset exposes **10 tools**. Each takes an `action` and a
 CLI example:
 
 ```bash
+python main.py --workflow
 python main.py 4 analyze --action dimensional --payload '{"divergence_id":"DIV-0001"}'
 ```
 

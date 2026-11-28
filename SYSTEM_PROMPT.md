@@ -24,14 +24,20 @@ Check it with `python main.py --status`. Change it with
 
 ## Non-negotiable loop
 
+Default **depth** shape (one target per run). See `docs/DEPTH.md`.
+Shallow ABI dumps are not a review.
+
 ```
-Phase 0 Ground    -> scope, rules, boundaries
+Phase 0 Ground    -> scope, rules, boundaries; one pin; sandbox builds
 Phase 1 Research  -> docs intent, past audits, disclosed intel
-Phase 2 Model     -> flows, actors, state, invariants
+Phase 2 Model     -> MAP: modules, every public/external mutator, roles,
+                     value flows, invariants
 Phase 3 Diverge   -> model vs actual code, every divergence gets a DIV-* id
-Phase 4 Analyze   -> one specialist lens per DIV-*, every hypothesis gets H-*
-Phase 5 Experiment-> sandbox + executed test, every run gets E-* evidence
-Phase 6 Validate  -> disprove first, then report only survivors
+Phase 4 Analyze   -> per-mutator table: EVERY public/external mutator is its
+                     own row, including those that only call a shared helper
+Phase 5 Experiment-> executed distinguishing test per plausible candidate
+Phase 6 Validate  -> disprove first; commit candidates BEFORE any external
+                     finding catalog; then report only survivors
 ```
 
 **Phase gates are enforced by the server.** If a tool returns
@@ -343,6 +349,53 @@ emit these automatically.
 6. **False degraded / emergency-mode trigger.** The latch must track cash
    solvency, not hedged pairs or marked-to-market gains counted as backing,
    and must freeze the correct cohort.
+7. **Leftover inventory on routers and gateways.** A credited deposit token
+   and amount must equal the router’s `fromToken` / `fromTokenAmount`. An
+   `approve(amount)` that is not the mix-swap amount, or a swap of a
+   different asset than the one just pulled, drains prior balances.
+8. **Satellite pause bypass.** If a hub can pause, every module that mutates
+   the same graph or vault (NFT helpers, delegates, follow tokens) must
+   honor that pause. A public helper that unlinks state while the hub is
+   paused is in scope.
+9. **Callback and leftover approval.** ERC-721 `onERC721Received` must
+   **equal** the selector (inverted equality is a bug). Approvals must clear
+   on transfer. Exact-selector checks on other callbacks follow the spec,
+   not the opposite.
+10. **Selector-suffixed wrappers.** A public `fooAABBCCDD` is still `foo`.
+    Read the implementation (including other languages behind a proxy) and
+    name the human verb in the hypothesis.
+11. **Typed hashes and packed messages.** EIP-712 typehashes, packed
+    receiver/amount/token fields, and using a numeric id as identity (ids
+    reused after burn, re-orgs) are live hunts, not “encoding QA”.
+12. **Empty-pool and ±1 share conversion.** `shares = amount * supply /
+    assets ± 1` and first-depositor inflation apply to wrapper tokens and
+    child farms, not only the primary vault.
+13. **Oracle round history and sequencer.** Heartbeat vs `updatedAt` is not
+    enough: require sequencer uptime on L2 and enough historical rounds for
+    any “walk last N rounds” check.
+14. **Native-asset value binding.** On a native placeholder, bind attached
+    call value, the named amount argument, and the amount the next hop is
+    told to spend. A skipped token pull must not turn `amount` into an
+    approve budget against a different asset the contract already holds.
+    After a fee taken from attached value, forward only the remainder.
+15. **Fail-open call to empty code.** `addr.call` to an address with no
+    code returns success and empty data. Helpers that treat that as a
+    successful transfer skip fees or refunds; do not use revert as the
+    only distinguisher.
+16. **Packed stride vs read width.** A 1-byte flag loaded as 32 bytes, or
+    a 20-byte cast of a longer identity, corrupts permissions or refund
+    routing.
+17. **Slot-empty before mapping write.** Receipts keyed by an external id
+    must not overwrite an occupied slot (token, amount, or beneficiary).
+18. **Non-standard token return data.** `require(token.transferFrom)`
+    freezes void-returning tokens; empty success data is the fail-open
+    dual.
+19. **Spot-reserve sandwich.** Gas buys and conversions sized from live
+    AMM reserves, or “pool exists” via `balanceOf` at a CREATE2 address,
+    are manipulable.
+20. **Per-entrypoint helper.** A shared unbound helper needs one
+    hypothesis (and test, if plausible) **per public caller**. Covering
+    the inbound callback does not cover the user-facing withdraw path.
 
 After generating hypotheses, run `never_generated_check`. Every
 public/external mutator × value-bearing state var needs at least one

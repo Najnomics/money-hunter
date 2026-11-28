@@ -11,11 +11,11 @@ contract OverflowFreezeAttack {
         return (assets * (totalSupply + VIRTUAL_SHARES)) / (totalAssets + 1);
     }
 
-    function quoteDepositFromState(uint256 assets) public view returns (uint256) {
+    function deposit(uint256 assets) public view returns (uint256) {
         return convertToShares(assets);
     }
 
-    function settleLpEpoch() public view returns (uint256) {
+    function settle(uint256) public view returns (uint256) {
         return convertToShares(1);
     }
 
@@ -29,16 +29,13 @@ contract OverflowFreezeAttack {
         require(_probe(abi.encodeWithSelector(this.convertToShares.selector, uint256(1))), "freeze not demonstrated");
     }
 
-    function test_attack_quoteDepositFromState_totalSupply() public {
+    function test_attack_deposit_totalSupply() public {
         totalSupply = type(uint256).max - 500;
-        require(
-            _probe(abi.encodeWithSelector(this.quoteDepositFromState.selector, uint256(1))),
-            "freeze not demonstrated"
-        );
+        require(_probe(abi.encodeWithSelector(this.deposit.selector, uint256(1))), "freeze not demonstrated");
     }
 
-    function test_attack_settleLpEpoch_totalSupply() public {
+    function test_attack_settle_totalSupply() public {
         totalSupply = type(uint256).max - 500;
-        require(_probe(abi.encodeWithSelector(this.settleLpEpoch.selector)), "freeze not demonstrated");
+        require(_probe(abi.encodeWithSelector(this.settle.selector, uint256(0))), "freeze not demonstrated");
     }
 }
