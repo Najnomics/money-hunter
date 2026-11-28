@@ -30,3 +30,14 @@ Notes from iter 0:
 | 1 | Generic scorer: title token ∩ ABI mutator; body `foo(`; mechanism fallback from function/var tokens; broader access-control phrasing | 49/529 (0.093) | 912 | 3/95 (0.032) | 161 | yes |
 | 2 | Deeper queue (3 vars/fn, top 120) and more HIGH_EV verbs (`notify`, `checkpoint`, `migrate`, `slash`, `wrap`/`unwrap`, `skim`, `vest`, `rescue`/`recover`, `donate`, `permit`). Dropped `sync` because it matched `_syncIndex`. | 52/529 (0.098) | 1015 | 4/95 (0.042) | 215 | yes |
 | 3 | Read 4,000 chars of finding body for named mutators (was 1,200). | 77/529 (0.146) | 1002 | 6/95 (0.063) | 213 | yes |
+
+Final shared-rubric comparison (not used as a keep/drop gate during the loop):
+
+| Split | Baseline | Final |
+|---|---|---|
+| train | 73/529 (0.138), FP 924 | 77/529 (0.146), FP 1002 |
+| validation | 8/95 (0.084), FP 221 | 6/95 (0.063), FP 213 |
+| held-out | 3/158 (0.019), FP 271 | 3/158 (0.019), FP 296 |
+
+Validation recall is higher on baseline than on the family-template harness.
+Held-out is tied. Families did not buy finding-level recall.
