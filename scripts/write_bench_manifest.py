@@ -13,9 +13,17 @@ PRIOR_READ = {
     "2024-04-dyad",
     "2023-10-nextgen",
 }
+# Accidental 80-byte title peeks while probing fetch URLs. Keep them out of test.
+PEEKED_TITLES = {
+    "2025-06-superfluid-locker-system",
+    "2025-07-cap",
+    "2025-05-yearn-ybold",
+    "2025-02-yieldoor",
+}
+BLOCK_TEST = PRIOR_READ | PEEKED_TITLES
 
 SEED = [
-    ("code4rena", "2024-06-size", "lending", "https://github.com/code-423n4/2024-06-size", "https://code4rena.com/reports/2024-06-size"),
+    ("code4rena", "2024-06-size", "lending", "https://github.com/code-423n4/2024-06-size", "https://raw.githubusercontent.com/code-423n4/2024-06-size-findings/main/report.md"),
     ("code4rena", "2024-07-reserve", "stablecoin", "https://github.com/code-423n4/2024-07-reserve", "https://code4rena.com/reports/2024-07-reserve"),
     ("code4rena", "2024-04-dyad", "cdp", "https://github.com/code-423n4/2024-04-dyad", "https://code4rena.com/reports/2024-04-dyad"),
     ("code4rena", "2023-10-nextgen", "nft", "https://github.com/code-423n4/2023-10-nextgen", "https://code4rena.com/reports/2023-10-nextgen"),
@@ -42,10 +50,10 @@ SEED = [
     ("code4rena", "2024-03-pooltogether", "lottery", "https://github.com/code-423n4/2024-03-pooltogether", "https://code4rena.com/reports/2024-03-pooltogether"),
     ("code4rena", "2023-04-caviar", "nft", "https://github.com/code-423n4/2023-04-caviar", "https://code4rena.com/reports/2023-04-caviar"),
     ("code4rena", "2024-08-superposition", "dex", "https://github.com/code-423n4/2024-08-superposition", "https://code4rena.com/reports/2024-08-superposition"),
-    ("code4rena", "2025-08-gte-perps", "perps", "https://github.com/code-423n4/2025-08-gte-perps", "https://code4rena.com/reports/2025-08-gte-perps"),
-    ("code4rena", "2025-07-lido-finance", "lst", "https://github.com/code-423n4/2025-07-lido-finance", "https://code4rena.com/reports/2025-07-lido-finance"),
-    ("code4rena", "2025-04-virtuals-protocol", "socialfi", "https://github.com/code-423n4/2025-04-virtuals-protocol", "https://code4rena.com/reports/2025-04-virtuals-protocol"),
-    ("code4rena", "2025-11-ekubo", "dex", "https://github.com/code-423n4/2025-11-ekubo", "https://code4rena.com/reports/2025-11-ekubo"),
+    ("code4rena", "2023-05-juicebox", "dao", "https://github.com/code-423n4/2023-05-juicebox", "https://raw.githubusercontent.com/code-423n4/2023-05-juicebox-findings/main/report.md"),
+    ("code4rena", "2024-07-loopfi", "lending", "https://github.com/code-423n4/2024-07-loopfi", "https://raw.githubusercontent.com/code-423n4/2024-07-loopfi-findings/main/report.md"),
+    ("code4rena", "2024-04-renzo", "lst", "https://github.com/code-423n4/2024-04-renzo", "https://raw.githubusercontent.com/code-423n4/2024-04-renzo-findings/main/report.md"),
+    ("code4rena", "2023-09-centrifuge", "rwa", "https://github.com/code-423n4/2023-09-centrifuge", "https://raw.githubusercontent.com/code-423n4/2023-09-centrifuge-findings/main/report.md"),
     ("sherlock", "2024-12-plaza-finance", "yield", "https://github.com/sherlock-audit/2024-12-plaza-finance", "https://github.com/sherlock-audit/2024-12-plaza-finance-judging"),
     ("sherlock", "2025-05-yearn-ybold", "vault", "https://github.com/sherlock-audit/2025-05-yearn-ybold", "https://github.com/sherlock-audit/2025-05-yearn-ybold-judging"),
     ("sherlock", "2025-04-burve", "dex", "https://github.com/sherlock-audit/2025-04-burve", "https://github.com/sherlock-audit/2025-04-burve-judging"),
@@ -62,11 +70,17 @@ def _digest(contest_id: str) -> str:
     return hashlib.sha256(f"money-hunter-bench-v1:{contest_id}".encode()).hexdigest()
 
 
+def _findings_url(platform: str, cid: str) -> str:
+    if platform == "code4rena":
+        return f"https://raw.githubusercontent.com/code-423n4/{cid}-findings/main/report.md"
+    return f"https://raw.githubusercontent.com/sherlock-audit/{cid}-judging/main/README.md"
+
+
 def main() -> None:
     import subprocess
 
     rows = []
-    for platform, cid, kind, repo, findings_url in SEED:
+    for platform, cid, kind, repo, _legacy_url in SEED:
         proc = subprocess.run(["git", "ls-remote", repo, "HEAD"], capture_output=True, text=True, timeout=30)
         commit = (proc.stdout.split() or [""])[0][:40]
         if proc.returncode != 0 or len(commit) != 40:
@@ -78,7 +92,7 @@ def main() -> None:
                 "kind": kind,
                 "repo": repo,
                 "commit": commit,
-                "findings_url": findings_url,
+                "findings_url": _findings_url(platform, cid),
                 "findings_fetched": False,
             }
         )
@@ -91,15 +105,16 @@ def main() -> None:
             row["split"] = "validation"
         else:
             row["split"] = "test"
-    # Keep already-read reports out of held-out.
+    # Keep already-read / accidentally-peeked reports out of held-out.
     train = [r for r in ordered if r["split"] == "train"]
     test = [r for r in ordered if r["split"] == "test"]
     for row in list(test):
-        if row["id"] not in PRIOR_READ:
+        if row["id"] not in BLOCK_TEST:
             continue
-        swap = next(t for t in train if t["id"] not in PRIOR_READ)
+        swap = next(t for t in train if t["id"] not in BLOCK_TEST)
         row["split"], swap["split"] = "train", "test"
-        row["split_note"] = "moved from test: report was read in EVAL-HELDOUT.md"
+        why = "EVAL-HELDOUT.md" if row["id"] in PRIOR_READ else "title peek during URL probe"
+        row["split_note"] = f"moved from test: {why}"
         swap["split_note"] = f"moved from train to keep {row['id']} out of held-out"
         train = [r for r in ordered if r["split"] == "train"]
         test = [r for r in ordered if r["split"] == "test"]
@@ -107,6 +122,7 @@ def main() -> None:
         "version": 1,
         "split_seed": "money-hunter-bench-v1",
         "exclude": ["plether"],
+        "notes": "No Cantina contests: no public cloneable pre-audit repo plus published High/Medium markdown.",
         "counts": {
             "train": sum(1 for r in ordered if r["split"] == "train"),
             "validation": sum(1 for r in ordered if r["split"] == "validation"),

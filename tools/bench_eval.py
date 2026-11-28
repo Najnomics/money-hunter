@@ -36,11 +36,13 @@ def contests_for(split: str) -> list[dict[str, Any]]:
 def clone_contest(row: dict[str, Any]) -> Path:
     dest = REPOS / row["id"]
     dest.parent.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1"}
     if not (dest / ".git").exists():
         subprocess.run(
             ["git", "clone", "--depth", "1", row["repo"], str(dest)],
             check=True,
             timeout=180,
+            env=env,
         )
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"],
@@ -61,13 +63,41 @@ def _download(url: str) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
+def _candidate_urls(row: dict[str, Any]) -> list[str]:
+    cid = row["id"]
+    urls = [row["findings_url"]]
+    if row.get("platform") == "code4rena":
+        urls.append(f"https://raw.githubusercontent.com/code-423n4/{cid}-findings/main/report.md")
+    else:
+        urls.append(f"https://raw.githubusercontent.com/sherlock-audit/{cid}-judging/main/README.md")
+    # unique preserve order
+    seen: set[str] = set()
+    out: list[str] = []
+    for url in urls:
+        if url in seen:
+            continue
+        seen.add(url)
+        out.append(url)
+    return out
+
+
 def fetch_findings(row: dict[str, Any], *, allow_test: bool) -> list[dict[str, str]]:
     if row["split"] == "test" and not allow_test:
         raise RuntimeError(f"refusing to fetch held-out findings for {row['id']}")
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f"{row['id']}.md"
     if not path.exists():
-        text = _download(row["findings_url"])
+        last_err: Exception | None = None
+        text = ""
+        for url in _candidate_urls(row):
+            try:
+                text = _download(url)
+                break
+            except Exception as exc:  # noqa: BLE001 — try next published URL
+                last_err = exc
+                text = ""
+        if not text:
+            raise RuntimeError(f"could not fetch findings for {row['id']}: {last_err}")
         path.write_text(text, encoding="utf-8")
     else:
         text = path.read_text(encoding="utf-8")
@@ -192,10 +222,24 @@ def run_split(split: str, *, mode: str, allow_test: bool = False) -> dict[str, A
     results = []
     totals = {"n": 0, "matched": 0, "false_positives": 0}
     for row in contests_for(split):
-        repo = clone_contest(row)
-        scan = scan_root(repo, top_n=80, mode=mode)
-        findings = fetch_findings(row, allow_test=allow_test)
-        scored = score_scan(scan, findings)
+        try:
+            repo = clone_contest(row)
+            scan = scan_root(repo, top_n=80, mode=mode)
+            findings = fetch_findings(row, allow_test=allow_test)
+            scored = score_scan(scan, findings)
+        except Exception as exc:  # noqa: BLE001 — keep the rest of the split
+            scored = {
+                "n": 0,
+                "matched": 0,
+                "missed": 0,
+                "recall": 0.0,
+                "false_positives": 0,
+                "executed_confirmed": 0,
+                "error": str(exc),
+                "findings": [],
+                "fp_examples": [],
+                "candidates": 0,
+            }
         scored["id"] = row["id"]
         scored["kind"] = row["kind"]
         scored["split"] = row["split"]

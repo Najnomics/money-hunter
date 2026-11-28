@@ -4,6 +4,7 @@
   "exclude": [
     "plether"
   ],
+  "notes": "No Cantina contests: no public cloneable pre-audit repo plus published High/Medium markdown.",
   "counts": {
     "train": 25,
     "validation": 5,
@@ -11,23 +12,12 @@
   },
   "contests": [
     {
-      "id": "2025-04-virtuals-protocol",
-      "platform": "code4rena",
-      "kind": "socialfi",
-      "repo": "https://github.com/code-423n4/2025-04-virtuals-protocol",
-      "commit": "f8d4b0dbcce83e2fbbdf3f9d5b150b44947a8dfa",
-      "findings_url": "https://code4rena.com/reports/2025-04-virtuals-protocol",
-      "findings_fetched": false,
-      "split": "test",
-      "split_note": "moved from train to keep 2023-10-nextgen out of held-out"
-    },
-    {
       "id": "2024-04-dyad",
       "platform": "code4rena",
       "kind": "cdp",
       "repo": "https://github.com/code-423n4/2024-04-dyad",
       "commit": "0b3d80b38e8e98f8d482347eb7c0891b06b58b08",
-      "findings_url": "https://code4rena.com/reports/2024-04-dyad",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-04-dyad-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -37,19 +27,10 @@
       "kind": "dex",
       "repo": "https://github.com/sherlock-audit/2025-05-dodo-cross-chain-dex",
       "commit": "d4834a468f7dad56b007b4450397289d4f767757",
-      "findings_url": "https://github.com/sherlock-audit/2025-05-dodo-cross-chain-dex-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-05-dodo-cross-chain-dex-judging/main/README.md",
       "findings_fetched": false,
-      "split": "train"
-    },
-    {
-      "id": "2025-07-lido-finance",
-      "platform": "code4rena",
-      "kind": "lst",
-      "repo": "https://github.com/code-423n4/2025-07-lido-finance",
-      "commit": "9e207f7845cef54267ee169bcd6f40b374deb0e5",
-      "findings_url": "https://code4rena.com/reports/2025-07-lido-finance",
-      "findings_fetched": false,
-      "split": "train"
+      "split": "test",
+      "split_note": "moved from train to keep 2025-06-superfluid-locker-system out of held-out"
     },
     {
       "id": "2024-08-superposition",
@@ -57,9 +38,10 @@
       "kind": "dex",
       "repo": "https://github.com/code-423n4/2024-08-superposition",
       "commit": "d913ae0225584b4b42e38518788a7e38cd2f4d53",
-      "findings_url": "https://code4rena.com/reports/2024-08-superposition",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-08-superposition-findings/main/report.md",
       "findings_fetched": false,
-      "split": "train"
+      "split": "test",
+      "split_note": "moved from train to keep 2025-07-cap out of held-out"
     },
     {
       "id": "2025-06-notional-exponent",
@@ -67,9 +49,10 @@
       "kind": "lending",
       "repo": "https://github.com/sherlock-audit/2025-06-notional-exponent",
       "commit": "82c87105f6b32bb362d7523356f235b5b07509f9",
-      "findings_url": "https://github.com/sherlock-audit/2025-06-notional-exponent-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-06-notional-exponent-judging/main/README.md",
       "findings_fetched": false,
-      "split": "train"
+      "split": "test",
+      "split_note": "moved from train to keep 2025-05-yearn-ybold out of held-out"
     },
     {
       "id": "2023-07-lens",
@@ -77,9 +60,10 @@
       "kind": "social",
       "repo": "https://github.com/code-423n4/2023-07-lens",
       "commit": "ca1c693f56cf6ac1f67bbccd524b80f3341835af",
-      "findings_url": "https://code4rena.com/reports/2023-07-lens",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-07-lens-findings/main/report.md",
       "findings_fetched": false,
-      "split": "train"
+      "split": "test",
+      "split_note": "moved from train to keep 2025-02-yieldoor out of held-out"
     },
     {
       "id": "2024-07-reserve",
@@ -87,7 +71,7 @@
       "kind": "stablecoin",
       "repo": "https://github.com/code-423n4/2024-07-reserve",
       "commit": "4d17f61c578367de9b94b17b9539ecbd132732aa",
-      "findings_url": "https://code4rena.com/reports/2024-07-reserve",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-07-reserve-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -97,7 +81,7 @@
       "kind": "nft",
       "repo": "https://github.com/code-423n4/2023-04-caviar",
       "commit": "5c87f7d69c6fac29eb253b5c7b2fb4a9f23f8750",
-      "findings_url": "https://code4rena.com/reports/2023-04-caviar",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-04-caviar-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -107,7 +91,7 @@
       "kind": "vault",
       "repo": "https://github.com/code-423n4/2024-04-noya",
       "commit": "7e7b0ffb53b516b95c7900d25fb00af8f108727f",
-      "findings_url": "https://code4rena.com/reports/2024-04-noya",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-04-noya-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -117,7 +101,7 @@
       "kind": "vault",
       "repo": "https://github.com/code-423n4/2024-05-bakerfi",
       "commit": "59b1f70cbf170871f9604e73e7fe70b70981ab43",
-      "findings_url": "https://code4rena.com/reports/2024-05-bakerfi",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-05-bakerfi-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -127,7 +111,7 @@
       "kind": "yield",
       "repo": "https://github.com/sherlock-audit/2024-12-plaza-finance",
       "commit": "14a962c52a8f4731bbe4655a2f6d0d85e144c7c2",
-      "findings_url": "https://github.com/sherlock-audit/2024-12-plaza-finance-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2024-12-plaza-finance-judging/main/README.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -137,17 +121,7 @@
       "kind": "nft",
       "repo": "https://github.com/code-423n4/2024-05-munchables",
       "commit": "135bea5a5064f7f2d632accbc6da22c57955992f",
-      "findings_url": "https://code4rena.com/reports/2024-05-munchables",
-      "findings_fetched": false,
-      "split": "train"
-    },
-    {
-      "id": "2025-08-gte-perps",
-      "platform": "code4rena",
-      "kind": "perps",
-      "repo": "https://github.com/code-423n4/2025-08-gte-perps",
-      "commit": "4e38f46e1d0479762b9b786de4d2ba26bb98b55e",
-      "findings_url": "https://code4rena.com/reports/2025-08-gte-perps",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-05-munchables-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -157,7 +131,7 @@
       "kind": "crosschain",
       "repo": "https://github.com/code-423n4/2023-09-maia",
       "commit": "1aa8a7b5b7159dd77da94229c017b0aea520386b",
-      "findings_url": "https://code4rena.com/reports/2023-09-maia",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-09-maia-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -167,17 +141,17 @@
       "kind": "socialfi",
       "repo": "https://github.com/code-423n4/2024-01-curves",
       "commit": "79605f9208cc689e2e02b70f0f414397d6a51a51",
-      "findings_url": "https://code4rena.com/reports/2024-01-curves",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-01-curves-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
     {
-      "id": "2025-11-ekubo",
+      "id": "2024-07-loopfi",
       "platform": "code4rena",
-      "kind": "dex",
-      "repo": "https://github.com/code-423n4/2025-11-ekubo",
-      "commit": "2928ab5b121b762702a2e8541654a94576611c25",
-      "findings_url": "https://code4rena.com/reports/2025-11-ekubo",
+      "kind": "lending",
+      "repo": "https://github.com/code-423n4/2024-07-loopfi",
+      "commit": "b82d3793e47232eb69c84c35c8ecccb0edbfe665",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-07-loopfi-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -187,7 +161,7 @@
       "kind": "lending",
       "repo": "https://github.com/code-423n4/2024-06-size",
       "commit": "4c61f1a5d07e3a201c1990546dd8905b2d2ddf92",
-      "findings_url": "https://code4rena.com/reports/2024-06-size",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-06-size-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -197,7 +171,7 @@
       "kind": "lottery",
       "repo": "https://github.com/code-423n4/2024-03-pooltogether",
       "commit": "2204d9d4187cd366425f22a78b6b6d758b9411f5",
-      "findings_url": "https://code4rena.com/reports/2024-03-pooltogether",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-03-pooltogether-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -207,7 +181,7 @@
       "kind": "options",
       "repo": "https://github.com/code-423n4/2023-08-verwa",
       "commit": "59add54eab86f23b321e1d31eb2c7fb907eeb052",
-      "findings_url": "https://code4rena.com/reports/2023-08-verwa",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-08-verwa-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -217,7 +191,7 @@
       "kind": "dex",
       "repo": "https://github.com/code-423n4/2023-04-rubicon",
       "commit": "6a0c9bd0e2f9bb17935733e9acedf42098f3724b",
-      "findings_url": "https://code4rena.com/reports/2023-04-rubicon",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-04-rubicon-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -227,7 +201,7 @@
       "kind": "options",
       "repo": "https://github.com/code-423n4/2023-08-dopex",
       "commit": "00601a3f4e3f662007b077bf1b201c9f5f00a8b6",
-      "findings_url": "https://code4rena.com/reports/2023-08-dopex",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-08-dopex-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -237,7 +211,7 @@
       "kind": "lending",
       "repo": "https://github.com/code-423n4/2023-12-ethereumcreditguild",
       "commit": "2facb8f941da70bf075380784b3139f8e694b98a",
-      "findings_url": "https://code4rena.com/reports/2023-12-ethereumcreditguild",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-12-ethereumcreditguild-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -247,7 +221,7 @@
       "kind": "lst",
       "repo": "https://github.com/code-423n4/2023-11-kelp",
       "commit": "cebf9a9fd1355c2d5d560268745c3056c21de78f",
-      "findings_url": "https://code4rena.com/reports/2023-11-kelp",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-11-kelp-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -257,7 +231,17 @@
       "kind": "vault",
       "repo": "https://github.com/sherlock-audit/2025-07-mellow-flexible-vaults",
       "commit": "eca8836d68d65bcbfc52c6f04cf6b4b1597555bf",
-      "findings_url": "https://github.com/sherlock-audit/2025-07-mellow-flexible-vaults-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-07-mellow-flexible-vaults-judging/main/README.md",
+      "findings_fetched": false,
+      "split": "train"
+    },
+    {
+      "id": "2024-04-renzo",
+      "platform": "code4rena",
+      "kind": "lst",
+      "repo": "https://github.com/code-423n4/2024-04-renzo",
+      "commit": "b5b5b76aeafd26c3607d1f0cda6835934d9e7b9e",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-04-renzo-findings/main/report.md",
       "findings_fetched": false,
       "split": "train"
     },
@@ -267,9 +251,9 @@
       "kind": "dex",
       "repo": "https://github.com/code-423n4/2024-02-hydradx",
       "commit": "eca2c2e5e42d8630d556a5a49d7315a624f14efd",
-      "findings_url": "https://code4rena.com/reports/2024-02-hydradx",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-02-hydradx-findings/main/report.md",
       "findings_fetched": false,
-      "split": "validation"
+      "split": "train"
     },
     {
       "id": "2024-03-revert-lend",
@@ -277,9 +261,9 @@
       "kind": "lending",
       "repo": "https://github.com/code-423n4/2024-03-revert-lend",
       "commit": "62ad70e634082930aed861e153d2c1e0cc94e44e",
-      "findings_url": "https://code4rena.com/reports/2024-03-revert-lend",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-03-revert-lend-findings/main/report.md",
       "findings_fetched": false,
-      "split": "validation"
+      "split": "train"
     },
     {
       "id": "2023-12-revolutionprotocol",
@@ -287,7 +271,7 @@
       "kind": "dao",
       "repo": "https://github.com/code-423n4/2023-12-revolutionprotocol",
       "commit": "f39a035261a8e5f6330ff0e29346ccadb753a50f",
-      "findings_url": "https://code4rena.com/reports/2023-12-revolutionprotocol",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-12-revolutionprotocol-findings/main/report.md",
       "findings_fetched": false,
       "split": "validation"
     },
@@ -297,7 +281,7 @@
       "kind": "lst",
       "repo": "https://github.com/code-423n4/2023-06-lybra",
       "commit": "4f7ee7b143d75faebfc9cceb21a0ac794d84978a",
-      "findings_url": "https://code4rena.com/reports/2023-06-lybra",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-06-lybra-findings/main/report.md",
       "findings_fetched": false,
       "split": "validation"
     },
@@ -307,7 +291,7 @@
       "kind": "dex",
       "repo": "https://github.com/sherlock-audit/2025-04-burve",
       "commit": "8f884ee9cc0b0ca139d389cc37fe35853edd2355",
-      "findings_url": "https://github.com/sherlock-audit/2025-04-burve-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-04-burve-judging/main/README.md",
       "findings_fetched": false,
       "split": "validation"
     },
@@ -317,9 +301,9 @@
       "kind": "perps",
       "repo": "https://github.com/code-423n4/2023-08-goodentry",
       "commit": "5c67f1cd8414f6cf30189d247f398820faf39035",
-      "findings_url": "https://code4rena.com/reports/2023-08-goodentry",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-08-goodentry-findings/main/report.md",
       "findings_fetched": false,
-      "split": "test"
+      "split": "validation"
     },
     {
       "id": "2023-10-nextgen",
@@ -327,10 +311,19 @@
       "kind": "nft",
       "repo": "https://github.com/code-423n4/2023-10-nextgen",
       "commit": "7f7939669f5fd1e041face34dd97009f99ec678f",
-      "findings_url": "https://code4rena.com/reports/2023-10-nextgen",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-10-nextgen-findings/main/report.md",
       "findings_fetched": false,
-      "split": "train",
-      "split_note": "moved from test: report was read in EVAL-HELDOUT.md"
+      "split": "validation"
+    },
+    {
+      "id": "2023-05-juicebox",
+      "platform": "code4rena",
+      "kind": "dao",
+      "repo": "https://github.com/code-423n4/2023-05-juicebox",
+      "commit": "d4db5c245008deb10f3c74fbeab0a184e35a08f3",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-05-juicebox-findings/main/report.md",
+      "findings_fetched": false,
+      "split": "test"
     },
     {
       "id": "2025-06-superfluid-locker-system",
@@ -338,9 +331,10 @@
       "kind": "streaming",
       "repo": "https://github.com/sherlock-audit/2025-06-superfluid-locker-system",
       "commit": "d8beaeed47f766659a1600a87372a7905109aa3c",
-      "findings_url": "https://github.com/sherlock-audit/2025-06-superfluid-locker-system-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-06-superfluid-locker-system-judging/main/README.md",
       "findings_fetched": false,
-      "split": "test"
+      "split": "train",
+      "split_note": "moved from test: title peek during URL probe"
     },
     {
       "id": "2025-07-cap",
@@ -348,9 +342,10 @@
       "kind": "stablecoin",
       "repo": "https://github.com/sherlock-audit/2025-07-cap",
       "commit": "2bd34fa369d36af8ecc377090d3292ea74ccc669",
-      "findings_url": "https://github.com/sherlock-audit/2025-07-cap-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-07-cap-judging/main/README.md",
       "findings_fetched": false,
-      "split": "test"
+      "split": "train",
+      "split_note": "moved from test: title peek during URL probe"
     },
     {
       "id": "2024-06-thorchain",
@@ -358,7 +353,7 @@
       "kind": "crosschain",
       "repo": "https://github.com/code-423n4/2024-06-thorchain",
       "commit": "dc7c9db428483f283bb0c0f44794d46d0ef750de",
-      "findings_url": "https://code4rena.com/reports/2024-06-thorchain",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-06-thorchain-findings/main/report.md",
       "findings_fetched": false,
       "split": "test"
     },
@@ -368,9 +363,10 @@
       "kind": "vault",
       "repo": "https://github.com/sherlock-audit/2025-05-yearn-ybold",
       "commit": "88a3b89c05fd6e59ec130c79659195cd05d872af",
-      "findings_url": "https://github.com/sherlock-audit/2025-05-yearn-ybold-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-05-yearn-ybold-judging/main/README.md",
       "findings_fetched": false,
-      "split": "test"
+      "split": "train",
+      "split_note": "moved from test: title peek during URL probe"
     },
     {
       "id": "2024-02-wise-lending",
@@ -378,7 +374,7 @@
       "kind": "lending",
       "repo": "https://github.com/code-423n4/2024-02-wise-lending",
       "commit": "958f754da50a401edce1b79d5c8cd81f76ed9712",
-      "findings_url": "https://code4rena.com/reports/2024-02-wise-lending",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2024-02-wise-lending-findings/main/report.md",
       "findings_fetched": false,
       "split": "test"
     },
@@ -388,7 +384,7 @@
       "kind": "identity",
       "repo": "https://github.com/code-423n4/2023-10-ens",
       "commit": "ae8aea85f1b0f4965d62037946407499144184a3",
-      "findings_url": "https://code4rena.com/reports/2023-10-ens",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-10-ens-findings/main/report.md",
       "findings_fetched": false,
       "split": "test"
     },
@@ -398,7 +394,7 @@
       "kind": "lottery",
       "repo": "https://github.com/code-423n4/2023-07-pooltogether",
       "commit": "e5aac05184d05c97f6cb9a18a46f612107e94622",
-      "findings_url": "https://code4rena.com/reports/2023-07-pooltogether",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-07-pooltogether-findings/main/report.md",
       "findings_fetched": false,
       "split": "test"
     },
@@ -408,7 +404,18 @@
       "kind": "yield",
       "repo": "https://github.com/sherlock-audit/2025-02-yieldoor",
       "commit": "b5a0f779dce4236b02665606adb610099451a51a",
-      "findings_url": "https://github.com/sherlock-audit/2025-02-yieldoor-judging",
+      "findings_url": "https://raw.githubusercontent.com/sherlock-audit/2025-02-yieldoor-judging/main/README.md",
+      "findings_fetched": false,
+      "split": "train",
+      "split_note": "moved from test: title peek during URL probe"
+    },
+    {
+      "id": "2023-09-centrifuge",
+      "platform": "code4rena",
+      "kind": "rwa",
+      "repo": "https://github.com/code-423n4/2023-09-centrifuge",
+      "commit": "0048f73a05618588026e799a310c32b14cfafaac",
+      "findings_url": "https://raw.githubusercontent.com/code-423n4/2023-09-centrifuge-findings/main/report.md",
       "findings_fetched": false,
       "split": "test"
     }

@@ -3,7 +3,8 @@
 - `manifest.json` — 40 public contests, deterministic split (25 train / 5 val / 10 test).
 - `RUBRIC.md` — finding-level match = same function **and** same mechanism.
 - Held-out finding bodies are **not fetched** until `RESULTS.md`.
-- Plether is excluded. Reports already read in `EVAL-HELDOUT.md` are pinned to train.
+- Plether is excluded. Reports already read in `EVAL-HELDOUT.md`, and titles accidentally peeked while probing fetch URLs, are pinned to train.
+- No Cantina contests: none had a public cloneable pre-audit repo plus published High/Medium markdown.
 
 Run train+validation:
 
