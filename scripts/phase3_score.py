@@ -105,17 +105,24 @@ def score_contest(row: dict, cand_path: Path) -> dict:
 def main() -> None:
     import sys
 
-    args = [a for a in sys.argv[1:] if a != "--out"]
+    argv = list(sys.argv[1:])
     out_path: Path | None = None
-    if "--out" in sys.argv:
-        out_path = Path(sys.argv[sys.argv.index("--out") + 1])
-        args = [a for a in args if a != str(out_path)]
+    cand_name = "CANDIDATES.md"
+    if "--out" in argv:
+        i = argv.index("--out")
+        out_path = Path(argv[i + 1])
+        del argv[i : i + 2]
+    if "--candidates" in argv:
+        i = argv.index("--candidates")
+        cand_name = argv[i + 1]
+        del argv[i : i + 2]
+    args = argv
     data = load_manifest()
     reports = []
     for row in data["contests"]:
         if args and row["id"] not in args:
             continue
-        path = PHASE3 / row["id"] / "CANDIDATES.md"
+        path = PHASE3 / row["id"] / cand_name
         if not path.exists():
             continue
         reports.append(score_contest(row, path))
