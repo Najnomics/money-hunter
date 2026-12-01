@@ -233,3 +233,84 @@ Two methodology corrections made during execution (recorded so the ledger stays 
 Residual risk NOT reachable by fork PoC (therefore not testable here): guardian key
 compromise, DAO/EasyTrack governance timing, stETH peg economics, and the documented
 S1/S2 settlement warnings (already proven P&L ≤ 0 for the attacker at the model level).
+
+---
+
+# PASS 10 — "re-test the fixes" + new consequences of acknowledged findings (2026-12-01)
+
+Source: Cyfrin protocol audit PDF (`lidofinance/audits/lend/2026-10-26_Cyfrin_Lido-Lend.pdf`), 62 findings
+(8 Medium, 27 Low, 21 Info, 6 Gas). Each Resolved fix was re-tested for completeness ("is it applied in
+every branch and sibling?"); each Acknowledged finding was probed for a NEW consequence.
+
+Fork: mainnet via publicnode, block 26536594; 12 in-scope bytecode keccaks re-verified == PIN.md
+(core, impl, controller proxy+impl, vault proxy+impl, GuardianSignals proxy+impl, vault adapter,
+Bundler3, both exit books). 27 tests / 15 suites, all pass.
+
+## HARNESS CORRECTION (read first)
+
+`lend-markets/foundry.toml` sets `isolate = false`, which runs each whole test as ONE EVM transaction.
+That keeps the controller's TRANSIENT inflow slot alive across `vm.warp` steps and produced two false
+readings that were reported mid-run before the control caught them:
+
+| False reading (single-tx artifact) | Real behaviour (`--isolate`, one tx per call) |
+|---|---|
+| "a later withdrawal reverses the inflow to 0" | a withdrawal in a LATER tx does not reverse it: 1000 → 999.58 wstETH (12 s of decay only) |
+| "the pin persists after a full decay window" | it decays exactly per spec: depositor after the window freezes 7,416 s (== control) |
+
+Everything below is measured with `--isolate` (real transaction boundaries); same-transaction bundles use
+an on-chain helper contract. The five superseded single-tx inflow tests were deleted from the evidence set.
+
+## LEADS REGISTER
+
+| # | Finding | Status in audit | Method | Executed test | Number | Verdict |
+|---|---|---|---|---|---|---|
+| 1 | M-1 dust-debt root reverts every lender's `fallbackExit` | Resolved | re-test fix | `M6Retest.test_M1_*` | root holds 1,000,000 borrow shares (1 wei debt); lender's `fallbackExit` completes: 100 WETH liquid, all shares burned | **FIX HOLDS** (guard lives in the controller quote; vault has none, but quote/execute read the same totals in one tx) |
+| 2 | M-6 zero-value root blocks all settlement; mitigation = repay | Acknowledged | push-to-edge | `M6Retest`, `M6Exact` | exact state needs collateral value < 1 loan-wei: unreachable here (price 1.25e36; 2 borrow shares = 1 wei; health stops dust-collateral + debt); with 3 wei residual debt `hasBadDebt = 0`, another borrower settles, unrelated repay clears it | **KILLED** on this market; mitigation holds in every reached state |
+| 3 | L-02 inflow not reversed when remainder demoted to dust | Resolved | re-test fix | code | the demotion branch no longer exists: `debit` is strictly all-or-nothing when unlocked and reverses exactly `activating` | **FIX HOLDS (by removal)** |
+| 4 | L-19 seize/debit demotion inconsistency | Resolved | re-test fix | code | same: no demotion path in `debit` or `seize` | **FIX HOLDS (by removal)** |
+| 5 | L-26 vault round trip reduces incumbent backing | Acknowledged | hedged round trip | `L26Leak` | 1 core share = 1.000001e-6 wei on the live market; 500 round trips: 0 shares leaked, 0 wei from incumbents, attacker −1 wei/trip | **KILLED**: needs a core share price 10^6× higher; not amplifiable |
+| 6 | L-17 exit fill at degraded price | Resolved | re-test fix | `ExitBookFill.test_eb_L17_*` | 1,000 one-wei fills against an exact-quote `maxShareBurn`: 1,000 burned, excess 0 | **FIX HOLDS** (documented n−1 excess needs a non-integer share price) |
+| 7 | L-18 filler's excess consumed | Resolved | re-test fix | `ExitBookFill.test_eb_happyPath_*` | lender 49.5 of 50 WETH, filler +0.5 WETH, filler left with ~45 WETH illiquid vault shares | **as documented** (filler risk is stated) |
+| 8 | L-09 settle any position via liquidity spoof | Acknowledged | who-controls | observed | root-policy cut reverts `SettlementExceedsSettleableSupply` when free liquidity > 0; slices capped (1% / 10 WETH / 1% step); flash loan moves tokens not accounting | **KILLED** (bounded by design) |
+| 9 | M-4 stale suspect count | Acknowledged | who-controls | code | surcharge needs `activatingStart < expiry`; input is guardian-only | no unprivileged path |
+| 10 | M-2 banned router keeps instant activation | Acknowledged | who-controls | onchain | no instant-activation caller is enabled on the live controller | dormant |
+| 11 | I-01 ramp/deadline ignore market pause | Acknowledged | twin | docs | cancel stays available while paused; ramp-while-paused is documented | documented |
+| 12 | **L-22 accumulator — NEW consequence** | Acknowledged (own lots) | follow-the-value / run-twice | `L22Real` (4 tests) | see table below | **REAL, Medium-class griefing; not crit/high** |
+| 13 | Easy Track motion factories (7) + Preseeder | (MixBytes 11 low) | who-controls | onchain + source | all 7 factories: `onlyTrustedCaller(_creator)`; trusted caller = Gnosis Safe 1.4.1, 7 owners, threshold 5; Preseeder `EXECUTOR_ROLE` = EVMScriptExecutor, recoverer = governance; dead deposit to `0xdead` unspendable | **no unprivileged path** |
+| 14 | WstEthRateOracle zero / revert | — | edge (division by state) | source | one-line wrapper over `WSTETH.getStETHByWstETH(1e36)` = Lido shares/supply; not attacker-reachable; documented trust | **KILLED** |
+| 15 | Live IRM misconfiguration / rate spike | — | measure-reality | onchain | steepness 4, adjustment 50/yr, target 90%, target-rate band 0.1%–4.47%/yr, `maxBorrowRate` = 4.47%/yr hard cap | **clean** (conservative; utilisation cannot spike the rate) |
+| 16 | Vault first-depositor inflation vs Preseeder dead deposit | — | edge | earlier B14/B15 | managed-share accounting ignores gifts; price did not move on 100 WETH onBehalf credit or 50 WETH direct gift | **KILLED** |
+
+### Lead 12 in numbers (real transaction boundaries)
+
+| Step | Reading |
+|---|---|
+| Control: 10 wstETH deposit, quiet accumulator | frozen delay **7,416 s** |
+| tx 1: attacker deposits `maxDelayInflow` = 1000 wstETH (throwaway) | inflow 1000 wstETH |
+| tx 2 (next block): victim deposits 10 wstETH | frozen delay **28,800 s** (+21,384 s = 5.94 h), permanent for that lot |
+| tx 3: attacker withdraws all 1000 wstETH | **capital fully recovered**; inflow 999.58 wstETH (NOT reversed) |
+| +1 h: second victim | inflow 885 wstETH → 26,316 s |
+| after full 8 h decay: late depositor | 7,416 s (== control) |
+| same-transaction pin + withdraw (flash-loan shape) | inflow 0; victim 7,416 s — fully undone |
+| withdraw + re-pin with the same capital | inflow 1000; next victim 28,800 s |
+
+What it is: anyone holding 1000 wstETH across two transactions can make every new collateral lot in the
+market freeze up to the maximum activation delay for the next 8 hours, repeatable, capital returned.
+What it is not: no funds lost; collateral stays withdrawable (lock = 0); only borrowing capacity is delayed;
+flash loans cannot power it. The mechanism is the documented inflow throttle ("the delay grows with recent
+collateral inflow"; only same-tx removals reverse; "older inflow … remain unchanged"), and the program
+brief classes griefing as Medium. Expected triage: informational / known design. Not reportable as High.
+
+## Measure-reality notes (not findings)
+
+- Guardian quorum frontier at head block 26536592: **49.2 min behind** chain time, unchanged across two
+  samples 19.6 min apart — consistent with an idle-heartbeat cadence near an hour. Collateral maturation
+  is gated on the frontier, so real activation can run ~1 h past the nominal unlock.
+- Live controller config: min/max activation 2 h/8 h, lock 0, min deposit 1 wstETH, min activation
+  10 wstETH, cap 1000 wstETH inflow, quorum fallback 2 d, 12 h per strike/suspect; LLTV 98%.
+- `roles.md` says the DAO Agent and EVMScriptExecutor each hold the exit-book allowlist role; onchain
+  only EVMScriptExecutor does (deploy script agrees with chain). Docs drift, safer direction.
+
+## Result
+
+**0 Critical. 0 High.** One real Medium-class griefing primitive (lead 12) measured and documented.
