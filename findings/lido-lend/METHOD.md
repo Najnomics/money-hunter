@@ -368,3 +368,83 @@ All reads at head ≈ block 26536592.
 ## Result
 
 **0 Critical. 0 High.** No unprivileged path reaches a Critical/High impact class on the live system.
+
+---
+
+# PASS 12 — random invariant campaign over the deployed stack (2026-12-01)
+
+The hand-built leads were exhausted, so the brute instrument was run: random sequences of every user
+action by five actors, with invariants asserted after every single step.
+
+## Why it is not Foundry's invariant fuzzer
+
+This `forge` build (1.3.5 zksync fork) exposes no invariant run/depth flags and ignores the env vars,
+so a campaign iterates its full default (order 10^5 steps) and did not finish in 10 minutes. It was
+replaced by `Campaign.t.sol`: a deterministic PRNG (keccak-based), a fixed step count, and the checks
+inlined. Seeds 1-4, 8,000 steps each = **32,000 actions**.
+
+## Design
+
+19 actions, weighted toward the edge paths: core supply/withdraw/supplyCollateral/withdrawCollateral/
+borrow/repay, three liquidation forms (seize part, seize ALL, repay ALL), self-settle, accrue, vault
+deposit/redeem/`fallbackExit`, personal-settlement opt-in, time warp (≤6 h), **borrow-to-capacity**,
+withdraw-collateral-to-limit, and a faucet so the run does not starve. Handlers act only as themselves.
+
+Invariants after every step:
+- **I1 / I2** global WETH and wstETH conserved (nothing created or destroyed);
+- **I3** totalSupplyAssets ≥ totalBorrowAssets;
+- **I4** users' position sums ≤ market totals, collateral sum ≤ core's wstETH;
+- **I5** vault `managedSupplyShares` ≤ the vault's actual core supply shares;
+- **I6** activation buckets (`dust + activating`) ≤ the borrower's collateral;
+- **I7** per-user wealth (tokens + supply claim + vault shares + collateral − debt, at oracle): a
+  non-actor's wealth may move only by accrued interest; an actor's may not fall beyond interest on
+  their own debt plus exit rounding. This is the check global conservation cannot make — value moved
+  from user A to user B.
+
+## Result
+
+**4 seeds × 8,000 steps: every invariant held after every step.** Successful calls across the campaign:
+
+| action | ok | action | ok |
+|---|---:|---|---:|
+| supply / withdraw | 1,642 / 1,587 | vault deposit / redeem | 1,605 / 1,498 |
+| supplyCollateral | 2,566 | vault `fallbackExit` | 2,018 |
+| withdrawCollateral / to-limit | 88 / 182 | self-settle | 241 |
+| borrow / **to-capacity** | 425 / **896** | accrue / warp | 1,545 / 2,921 |
+| repay | 1,177 | opt-in / faucet | 873 / 1,127 |
+| liquidate: seize part / seize ALL / repay ALL | 17 / **0** / 5 | | |
+
+## The branch randomness could not reach, executed directly (`BadDebtBranch.t.sol`)
+
+A collateral-exhausting liquidation that leaves debt needs debt > ~99.4% of collateral value (1/LIF).
+With the rate hard-capped at 4.47%/yr and wstETH appreciating against WETH, that takes months, so no
+random run got there. Driven deliberately: max-borrow, utilisation pushed to 94.96%, 150 days of
+interest → debt at **99.82%** of collateral value → seize-all liquidation succeeds.
+
+| reading | value |
+|---|---|
+| liquidator paid / received | 124.31 WETH / 100 wstETH (0.6% incentive, from the borrower) |
+| borrower after | collateral 0, debt shares 0 |
+| market after | totalBorrowAssets 0, totalBorrowShares 0 (no stray shares) |
+| lenders | bear the 0.52 WETH shortfall, net positive from the interest earned |
+
+Accounting clean. One side reading: at 8% utilisation the debt grew 0.0068% in 12.5 days (~0.2%/yr),
+and a premature seize-all reverted `PositionAccountingMismatch` — the controller's over-repayment
+check failing closed.
+
+## Harness errors made and corrected during this pass (none were protocol results)
+
+1. Foundry's fuzzer targeted every contract in the fork and failed on an admin-only call from a random
+   sender → restricted, then replaced.
+2. `MemoryLimitOOG` inside `core.repay`: the leaf was my own test frame, which never frees memory in a
+   single call → free-memory pointer reset at each step's end.
+3. "wstETH not conserved" in all seeds: my faucet used `deal`, which SETS a balance, and lowered a user
+   from 60 to 20 wstETH while raising the baseline → faucet now adds and reconciles to the measured delta.
+4. One keccak re-check printed the same hash for all 12 contracts because `cast keccak` hashed a file
+   path → redone through stdin; all 12 == PIN.md, byte lengths match too.
+
+Fork block 26538257; 32 tests / 17 suites pass with `--isolate`. Sources and run log in `method-tests/`.
+
+## Result
+
+**0 Critical. 0 High.** 32,000 random actions and the directed bad-debt branch broke no invariant.

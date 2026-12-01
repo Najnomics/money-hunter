@@ -69,3 +69,11 @@ Branch: `cursor/lido-lend-audit`. Harness: Money Hunter pipeline, policy `standa
 - Measured: guardian = 3-of-7 Safe with quorum 1 signalling through ONE delegate hot key (177 txs vs 2 from the Safe); same 7 owners as the 5-of-7 motion Safe, the market steward and the exit-book pauser. CircuitBreaker pauser registered for the live controller with a 21-day pause duration. All trusted roles; documented/accepted.
 - Live vault bound to canonical controller/core (L-10 not present). Factory cannot plant instant activation; activation motion does not validate the guardian registry (L-25 acknowledged; off-chain control).
 - Verified count remains 0.
+
+## 2026-12-01 — Pass 12 (random invariant campaign)
+
+- Built a deterministic random campaign over the deployed stack (Foundry's invariant fuzzer is unbounded on this build): 19 weighted actions, 5 actors, 7 invariants incl. per-user wealth (catches value moved between users, which global conservation misses).
+- 4 seeds x 8,000 steps = 32,000 actions: every invariant held after every step. Coverage: 2,566 collateral supplies, 896 borrow-to-capacity, 2,018 fallback exits, 241 self-settles, 22 liquidations.
+- Directed the one branch randomness could not reach (bad-debt write-off, needs >99.4% LTV): executed at 99.82%, accounting clean.
+- Four harness errors found and corrected mid-pass (unbounded fuzzer, test-frame memory limit, faucet `deal` semantics, one broken keccak command); none were protocol results.
+- Verified count remains 0.

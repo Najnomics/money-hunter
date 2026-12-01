@@ -109,3 +109,9 @@ One harness correction recorded (isolate=false artifact) with both false reading
 | Pass | Artifact | What was measured | Verified crit/high |
 |---|---|---|---:|
 | 11 | METHOD.md §Pass 11 | every role holder onchain; guardian = 3-of-7 Safe, quorum 1, one delegate hot key; 21-day CB pause available to a Safe; vault/controller binding; creation-path validation | **0** |
+
+## Addendum — pass 12 (random invariant campaign, 2026-12-01)
+
+| Pass | Artifact | Actions | Invariants | Verified crit/high |
+|---|---|---:|---|---:|
+| 12 | METHOD.md §Pass 12, method-tests/Campaign.t.sol, BadDebtBranch.t.sol | 32,000 random + directed bad-debt branch | 7, held after every step | **0** |
