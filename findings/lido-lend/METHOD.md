@@ -187,3 +187,49 @@ to be EXECUTED on fork — no bucket may grow from a zero-net actor.
 ## 6. LEADS REGISTER (every lead gets an executed test; none die by argument)
 
 Filled in during execution below.
+
+---
+
+# LEADS REGISTER — every lead EXECUTED on a mainnet fork (2026-12-01)
+
+Fork: `anvil --fork-url https://ethereum-rpc.publicnode.com`, blocks 26535952 → 26536074.
+Pre-test check: `eth_getCode` keccak of all 10 in-scope contracts == PIN.md table (bytecode
+unchanged since the pin). Harness: `lend-markets/test/audit/*.t.sol` bound directly to the
+deployed addresses; transactions only; actor token balances funded by dealing (models owning
+the tokens); NO state overrides on any protocol contract.
+
+Rule applied: **no lead dies by argument.** Each row has an executed test and a number.
+
+| Lead | Method | Test | Observed (number) | Verdict |
+|---|---|---|---|---|
+| E3 capacity vs liquidation threshold | twin / edge | `E3Measure` | borrow at exactly controller capacity 12,255,859,419,189,364,765 wei succeeds; debt(up) == core health line == same number; liquidation attempt REVERTS | **KILLED** — the two checks compute the identical value; no gap |
+| T3 asset-borrow with inactive collateral | twin / who-controls | `T3Inactive` (10 active + 500 inactive wstETH) | max asset-borrow == capacity exactly; overshoot **0 wei** | **KILLED** — controller check binds first |
+| E2 expensive-share manufacture | push-to-edge | `SharePriceEdge` | 1 stranded share at assets=0 prices at 1 wei (floor); asset-borrow at capacity then REVERTS (self-lock) | **KILLED** — stranded shares only hurt their holder |
+| RB regime boundary (commit at assets=0, execute after) | run-twice / boundary | `RegimeBoundary` | cross-borrower share-borrow prices correctly (5e24 sh = 5 WETH); no re-price of others | **KILLED** |
+| T12/P8 queue-root control | who-controls | `QueueControl` | unprivileged `supplyCollateral(onBehalf)` dropped dave's key 1.22e24→1.11e23 (11×) at attacker cost 100 wstETH; key only LOWERABLE (raising needs debt/collateral auth) | **KILLED** — attacker-paid gift, makes borrowers safer |
+| P1/B14 unmanaged core credit | bucket | `Buckets`, `B14Twin` | 100 WETH onBehalf=vault: totalAssets unchanged (3,200,001,000,001,313); managed ≤ actual in redeem AND settle legs; gift stranded, not leaked | **KILLED** — documented, holds |
+| B15 direct token donation | bucket | `Buckets` | totalAssets unchanged; 50 WETH sits on vault | **KILLED** |
+| T7 forced-seize vs voluntary debit | twin | `SeizeTwin` | settle ate ACTIVE first (20→16.0019 wstETH); borrower with debt vs inactive collateral cannot withdraw (correct) | **KILLED** |
+| HOL head-of-line block on fallbackExit | who-controls / plant-one | `HeadOfLine` | attacker could not become root (fresh lot inactive → low key); victim fallbackExit completed: 28.0 WETH liquid + 57.57 wstETH for 72.0 WETH debt | **KILLED** — exit path robust |
+| T22/T23 self-dealing settle identity | hedged round trip | `HedgedRoundTrip` | seized value 3,566,303,714,994,724,693 vs debt canceled …694 → settler receives **1 wei LESS**; end state 20 WETH − 1 wei, 20 wstETH exact; value created **0** | **KILLED** — rounding runs against the settler |
+| P10/T lender-tail gate | twin (quote/execute) | `SeizeTwin` | quote returned a nonzero slice; execution REVERTED `SettlementExceedsSettleableSupply` (T≈0 in a liquid market) | **KILLED as exploit** — gate correct; see note |
+| Exit-book role topology | measure-reality | `cast` role reads | DEFAULT_ADMIN count = 1 (DAO Agent) on both books; **DAO Agent lacks ALLOWLIST_MANAGER_ROLE** contrary to roles.md (only EVMScriptExecutor holds it; deploy script L141 agrees with chain) | **INFORMATIONAL** — docs drift, safer direction, no impact |
+| T16/P44 fallbackExit while paused | twin | code + `on()` pause check | `maxWithdrawableAssets`=0 → liquid leg skipped → settle hook hits `_checkResumed()` → whole call reverts | **KILLED** — fail-closed, no value path |
+
+## Honest conclusion
+
+**0 Critical. 0 High.** After 8 structural methods × the full promise list, executed on a
+bytecode-verified fork, every lead resolved to one of: identical twin computations, a gate that
+fails closed, an attacker-funded gift, or rounding that runs against the actor. The one
+measurable discrepancy (roles.md ALLOWLIST drift) is a documentation inaccuracy in the safer
+direction.
+
+Two methodology corrections made during execution (recorded so the ledger stays honest):
+1. My first `isHealthy` probe called an internal function via staticcall → false "instantly
+   liquidatable" signal. Replaced with a real liquidation attempt before any conclusion.
+2. My first role read used `cast keccak "DEFAULT_ADMIN_ROLE"` (not the 0x00 role id) → false
+   "no admin" signal. Re-measured with the real role id.
+
+Residual risk NOT reachable by fork PoC (therefore not testable here): guardian key
+compromise, DAO/EasyTrack governance timing, stETH peg economics, and the documented
+S1/S2 settlement warnings (already proven P&L ≤ 0 for the attacker at the model level).
