@@ -103,3 +103,9 @@ No Critical or High found. Full numeric ledger in METHOD.md.
 
 27/27 fork tests pass with real transaction isolation; 12 bytecode keccaks == PIN.md.
 One harness correction recorded (isolate=false artifact) with both false readings re-measured.
+
+## Addendum — pass 11 (live role topology, 2026-12-01)
+
+| Pass | Artifact | What was measured | Verified crit/high |
+|---|---|---|---:|
+| 11 | METHOD.md §Pass 11 | every role holder onchain; guardian = 3-of-7 Safe, quorum 1, one delegate hot key; 21-day CB pause available to a Safe; vault/controller binding; creation-path validation | **0** |

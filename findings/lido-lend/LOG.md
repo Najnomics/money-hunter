@@ -62,3 +62,10 @@ Branch: `cursor/lido-lend-audit`. Harness: Money Hunter pipeline, policy `standa
 - One real observation: a two-transaction accumulator pin (1000 wstETH deposited then withdrawn next block, capital returned) makes every new collateral lot freeze up to the 8 h max delay instead of ~2 h, repeatable. No funds at risk, documented throttle mechanism, griefing = Medium in the brief. Not crit/high.
 - Fixes verified on deployed bytecode: M-1, L-02/L-19 (by removal), L-17. Killed by execution: M-6, L-26, L-09, L-14-class oracle edge, first-depositor inflation. Easy Track factories gated by a 5-of-7 Safe; Preseeder role-gated. Live IRM hard-capped at 4.47%/yr.
 - Measured: guardian frontier 49 min behind head (idle heartbeat cadence). Verified count remains 0.
+
+## 2026-12-01 — Pass 11 (live role topology + creation-path trust boundary)
+
+- Enumerated every role holder on every in-scope contract: all match roles.md, no leftover deployer key.
+- Measured: guardian = 3-of-7 Safe with quorum 1 signalling through ONE delegate hot key (177 txs vs 2 from the Safe); same 7 owners as the 5-of-7 motion Safe, the market steward and the exit-book pauser. CircuitBreaker pauser registered for the live controller with a 21-day pause duration. All trusted roles; documented/accepted.
+- Live vault bound to canonical controller/core (L-10 not present). Factory cannot plant instant activation; activation motion does not validate the guardian registry (L-25 acknowledged; off-chain control).
+- Verified count remains 0.

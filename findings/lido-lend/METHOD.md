@@ -314,3 +314,57 @@ brief classes griefing as Medium. Expected triage: informational / known design.
 ## Result
 
 **0 Critical. 0 High.** One real Medium-class griefing primitive (lead 12) measured and documented.
+
+---
+
+# PASS 11 — "who controls it" measured on the live system (2026-12-01)
+
+Method: enumerate every role holder on every in-scope contract onchain (not counts — addresses),
+identify what each address is, and check the trust boundaries of the market-creation path.
+All reads at head ≈ block 26536592.
+
+## Role holders (all == roles.md; no leftover temporary deployer anywhere)
+
+| Contract | Role | Holder(s) |
+|---|---|---|
+| LidoLendOwner | MARKET_CREATOR / FEE_MANAGER / MARKET_MANAGER / GUARDIAN_MANAGER | EVMScriptExecutor `0xFE5986E0…` |
+| LidoLendOwner | DEFAULT_ADMIN | DAO Agent `0x3e40D73E…` |
+| Controller | MANAGER | LidoLendOwner, RiskStewardDashboard |
+| Controller | FREEZER / UNFREEZER | dashboard / facade |
+| Controller | PAUSER / RESUMER | CircuitBreaker + Reseal Manager / Reseal Manager |
+| Controller | DEFAULT_ADMIN | DAO Agent |
+| GuardianSignals | MANAGER / ACCESS_RESTORER / ACCESS_LIMITER / DEFAULT_ADMIN | facade / facade / none / DAO Agent |
+| RiskStewardDashboard | STEWARD_ADMIN / DEFAULT_ADMIN | EVMScriptExecutor / DAO Agent |
+| RiskStewardDashboard | steward of live market | `0x1011E8a0…` |
+| Erc4626ExitBook | ALLOWLIST_MANAGER / PAUSER / DEFAULT_ADMIN | EVMScriptExecutor / `0x1011E8a0…` / DAO Agent |
+| Easy Track motion factories (7) | `trustedCaller` (only entity allowed to create motions) | Gnosis Safe `0x4f29aA4c…`, **7 owners, threshold 5** |
+| LidoLendPreseeder | EXECUTOR / ERC20_RECOVERER | EVMScriptExecutor / governance |
+
+## Facts worth having on record (not findings)
+
+1. **One seven-person group holds every operational lever.** The 5-of-7 motion Safe, the market
+   steward, the exit-book pauser and the sole guardian share the same seven owner addresses.
+2. **Guardian signing is one hot key in practice.** The guardian is the 3-of-7 Safe `0x1011E8a0…`
+   with **quorum = 1**. It appointed a delegate `0xB3779664…` — a plain externally-owned address
+   (no code) — which has sent **177 transactions**; the Safe itself has executed **2**. With quorum 1
+   that single key can ban any account, add 12 h suspects, and set the quorum frontier. Documented
+   as accepted ("Quorum may be one… one operator may still hold the keys"). Compromise of that key is
+   the program's High "extract guardian signing key"; not demonstrable by fork test.
+3. **A 21-day pause exists.** CircuitBreaker has a live registered pauser (Safe `0x604B13eD…`,
+   heartbeat current) for the live controller; `pauseDuration` = 1,814,400 s (21 d), heartbeat
+   interval 365 d. Trusted emergency actor.
+4. **Live vault is bound to the canonical controller and core** (`vault.controller()` ==
+   `core.marketController(id)`; both bind `LIDO_LEND`), so the audit's L-10 decoy-controller
+   scenario is not present on this deployment.
+5. **Market-creation path (future markets).** `LidoLendMarketFactory.deployMarketComponents` is
+   permissionless and takes caller-chosen supply cap, activation and settlement config and guardian
+   registry. It cannot plant an instant-activation grant (`MarketSpec` has no such field). The
+   activation motion's `validateMarketController` checks the controller's proxy admin and exact
+   role sets, but compares the guardian registry only to itself — registry contents/admin are
+   validated solely by the separate `validateGuardianSignals`, which the motion does not call.
+   Binding a decoy still requires the 5-of-7 committee to name its address in the motion; this is
+   the audit's acknowledged L-25 ("provenance must be verified off-chain"). Hardening note only.
+
+## Result
+
+**0 Critical. 0 High.** No unprivileged path reaches a Critical/High impact class on the live system.
