@@ -85,3 +85,12 @@ Every in-scope surface read in full; live market state probed (market now
 created with 0.0032 WETH rehearsal TVL — PIN's "not activated" note is stale;
 re-pin eth_getCode before any future PoC). Documented S1 path proven
 unprofitable at model level. Verified count unchanged: **0**.
+
+## Addendum — pass 9 (8-method structural pass, 2026-12-01)
+
+| Pass | Artifact | Leads executed | Killed | Informational | Verified |
+|---|---|---:|---:|---:|---:|
+| 9 (promise/bucket/twin/edge/controller) | METHOD.md, method-tests/ | 13 | 12 | 1 (roles.md drift) | **0** |
+
+Every lead run as a fork test against bytecode-verified deployed contracts; 17/17 tests pass.
+No Critical or High found. Full numeric ledger in METHOD.md.

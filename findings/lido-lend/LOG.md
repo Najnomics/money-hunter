@@ -46,3 +46,10 @@ Branch: `cursor/lido-lend-audit`. Harness: Money Hunter pipeline, policy `standa
 
 - Full-body reads of every in-scope surface (daemon src/, facade, dashboard, GuardianSignals, SettlementQueueLib, MaxHeapLib, controller hooks, core fork delta, books, adapters): all match spec; 0 keeps.
 - Live-state probes: market now created (pin note stale), TVL 0.0032 WETH rehearsal deposit, LLTV 98
+## 2026-12-01 — Pass 9 (8-method structural pass, executed)
+
+- Structure written BEFORE code: 50 promises with mechanisms, 21 value buckets, 25 twin pairs, 21 edges, controller-of-each-input table (findings/lido-lend/METHOD.md).
+- 13 structural leads EXECUTED on a mainnet fork (blocks 26535952-26536074; all 10 in-scope bytecode keccaks re-verified == PIN.md). 17 tests / 10 suites, all pass; sources + run log in findings/lido-lend/method-tests/.
+- No lead died by argument. Verdicts with numbers in METHOD.md leads register.
+- Result: 0 Critical, 0 High. 12 leads killed by execution, 1 informational (roles.md claims DAO Agent holds exit-book ALLOWLIST_MANAGER_ROLE; chain and deploy script both say EVMScriptExecutor only — docs drift in the safer direction).
+- Two self-corrections during execution (false E3 signal from an internal-function staticcall; false "no admin" from a wrong role id) are recorded in METHOD.md.
