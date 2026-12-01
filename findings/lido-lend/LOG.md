@@ -41,3 +41,8 @@ Branch: `cursor/lido-lend-audit`. Harness: Money Hunter pipeline, policy `standa
 - Body-level re-checks of pass-1 keeps L-P1-001/L-P1-002: both kills confirmed with wei-level sizing.
 - ARTIFACT CORRECTION: stale line refs LidoLendVaultAdapter.sol:87-88 corrected to :63 in .apex state (factual typo fix; real floor-sum line is 63).
 - findings/lido-lend/PASS-7.md + corpus-update.md recorded. Verified count remains 0.
+
+## 2026-12-01 — Pass 8 (manual dig) complete
+
+- Full-body reads of every in-scope surface (daemon src/, facade, dashboard, GuardianSignals, SettlementQueueLib, MaxHeapLib, controller hooks, core fork delta, books, adapters): all match spec; 0 keeps.
+- Live-state probes: market now created (pin note stale), TVL 0.0032 WETH rehearsal deposit, LLTV 98
