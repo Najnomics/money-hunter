@@ -74,3 +74,14 @@ critical flows. Verified count unchanged: **0**. No FINDING files (verified-only
 
 Additional paths: `findings/lido-lend/PASS-7.md`, `findings/lido-lend/corpus-update.md`,
 `findings/lido-lend/DOCS.md`, `findings/lido-lend/AUDITS.md`, `findings/lido-lend/LOG.md`.
+
+## Addendum — pass 8 (manual dig, 2026-12-01)
+
+| Pass | Artifact | Keep | Kill | Verified |
+|---|---|---:|---:|---:|
+| 8 (manual, body-by-body) | PASS-8.md | 0 | all clean | 0 |
+
+Every in-scope surface read in full; live market state probed (market now
+created with 0.0032 WETH rehearsal TVL — PIN's "not activated" note is stale;
+re-pin eth_getCode before any future PoC). Documented S1 path proven
+unprofitable at model level. Verified count unchanged: **0**.
