@@ -94,3 +94,12 @@ unprofitable at model level. Verified count unchanged: **0**.
 
 Every lead run as a fork test against bytecode-verified deployed contracts; 17/17 tests pass.
 No Critical or High found. Full numeric ledger in METHOD.md.
+
+## Addendum — pass 10 (re-test audit fixes + acknowledged consequences, 2026-12-01)
+
+| Pass | Artifact | Leads executed | Killed / fix-holds | Real (non-crit/high) | Verified crit/high |
+|---|---|---:|---:|---:|---:|
+| 10 | METHOD.md §Pass 10, method-tests/ | 16 | 15 | 1 Medium-class griefing (accumulator pin, documented mechanism) | **0** |
+
+27/27 fork tests pass with real transaction isolation; 12 bytecode keccaks == PIN.md.
+One harness correction recorded (isolate=false artifact) with both false readings re-measured.

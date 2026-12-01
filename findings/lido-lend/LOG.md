@@ -53,3 +53,12 @@ Branch: `cursor/lido-lend-audit`. Harness: Money Hunter pipeline, policy `standa
 - No lead died by argument. Verdicts with numbers in METHOD.md leads register.
 - Result: 0 Critical, 0 High. 12 leads killed by execution, 1 informational (roles.md claims DAO Agent holds exit-book ALLOWLIST_MANAGER_ROLE; chain and deploy script both say EVMScriptExecutor only — docs drift in the safer direction).
 - Two self-corrections during execution (false E3 signal from an internal-function staticcall; false "no admin" from a wrong role id) are recorded in METHOD.md.
+
+## 2026-12-01 — Pass 10 (re-test the fixes + new consequences of acknowledged findings)
+
+- Pulled the Cyfrin protocol audit PDF (62 findings) and worked it directly: every Resolved fix re-tested, every Acknowledged finding probed for a new consequence.
+- 27 fork tests / 15 suites pass under `--isolate` (real transaction boundaries), bytecode keccaks == PIN.md for 12 contracts. Sources + run log in method-tests/.
+- HARNESS CORRECTION: the repo's `isolate = false` default merges each test into one EVM transaction and produced two false inflow readings mid-run ("withdrawal reverses inflow", "pin survives decay"). Both re-measured and corrected in METHOD.md; superseded tests deleted.
+- One real observation: a two-transaction accumulator pin (1000 wstETH deposited then withdrawn next block, capital returned) makes every new collateral lot freeze up to the 8 h max delay instead of ~2 h, repeatable. No funds at risk, documented throttle mechanism, griefing = Medium in the brief. Not crit/high.
+- Fixes verified on deployed bytecode: M-1, L-02/L-19 (by removal), L-17. Killed by execution: M-6, L-26, L-09, L-14-class oracle edge, first-depositor inflation. Easy Track factories gated by a 5-of-7 Safe; Preseeder role-gated. Live IRM hard-capped at 4.47%/yr.
+- Measured: guardian frontier 49 min behind head (idle heartbeat cadence). Verified count remains 0.
