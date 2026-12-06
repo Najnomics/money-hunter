@@ -1,0 +1,88 @@
+# RUN 1 -- all suites, real transaction boundaries (--isolate), fork block 26538257
+[PASS] test_B14_unmanagedCoreCredit() (gas: 605431)
+[PASS] test_B15_donatedLoanTokens() (gas: 197591)
+[PASS] test_hedgedRoundTrip_depositWithdraw() (gas: 466379)
+[PASS] test_E3_measure() (gas: 906339)
+[PASS] test_E2_manufactureExpensiveShare() (gas: 594906)
+[PASS] test_E2b_strandedShares_zeroAssets() (gas: 582410)
+[PASS] test_M6_exactState_viaInterest() (gas: 2148231)
+[PASS] test_T3_inactive_hugeInactive_highSharePrice() (gas: 11702793)
+[PASS] test_T3_inactive_smallInactive() (gas: 11700448)
+[PASS] test_hedged_borrowSettleRepayWithdraw() (gas: 1412995)
+[PASS] test_badDebtBranch_accounting() (gas: 2754872)
+[PASS] test_B14_redeemAll_keepsInvariant() (gas: 640930)
+[PASS] test_B14_settleLeg_keepsInvariant() (gas: 1841070)
+[PASS] test_L26_measureLeakPerRoundTrip() (gas: 180802997)
+[PASS] test_RB_crossBorrowerReprice() (gas: 1455819)
+[PASS] test_RB_strandThenAssetBorrow() (gas: 875487)
+[PASS] test_T7_repeatedSettleThenExit() (gas: 1905453)
+[PASS] test_T7_seizeActiveThenBorrowerExit() (gas: 2093498)
+[PASS] test_M1_dustRoot_fallbackExitDoesNotRevert() (gas: 1788874)
+[PASS] test_M6_zeroValueRoot_cleanupReachable() (gas: 3271401)
+[PASS] test_eb_L17_shareBurnLimit_manyTinyFills() (gas: 173098139)
+[PASS] test_eb_happyPath_fill_numbers() (gas: 2372380)
+[PASS] test_HOL_fallbackExitSurvivesAttackerRoot() (gas: 3431482)
+[PASS] test_real_control() (gas: 678847)
+[PASS] test_real_repeatPin() (gas: 1801901)
+[PASS] test_real_sameTxFlashPin_isUndone() (gas: 1213217)
+[PASS] test_real_sustainedPin_separateTxs() (gas: 2991585)
+[PASS] test_T12_reorderRoot() (gas: 3025354)
+[PASS] test_campaign_seed1() (gas: 34990330025)
+[PASS] test_campaign_seed2() (gas: 35024554596)
+[PASS] test_campaign_seed3() (gas: 34890354634)
+[PASS] test_campaign_seed4() (gas: 34969691352)
+Ran 17 test suites in 104.04s (210.85s CPU time): 32 tests passed, 0 failed, 0 skipped (32 total tests)
+
+# RUN 2 -- campaign action coverage across 4 seeds x 8000 steps (single-tx loop, free-memory reset per step)
+supply                     1642
+withdraw                   1587
+supplyCollateral           2566
+withdrawCollateral           88
+borrow                      425
+repay                      1177
+liquidate(seize)             17
+settleSelf                  241
+accrue                     1545
+vaultDeposit               1605
+vaultRedeem                1498
+fallbackExit               2018
+setSettlementLtv            873
+warp                       2921
+borrowMax                   896
+withdrawCollateralMax       182
+liquidate(seize ALL)          0
+liquidate(repay ALL)          5
+faucet                     1127
+
+# Bytecode keccak vs PIN.md at fork block 26538257 (piped via stdin)
+0x026a770b 0x489816a1b58525da 4038 chars   (PIN 0x489816a1... 2018 bytes)
+0xa40Bd228 0xf882bc080060c8f2 41098        (PIN 0xf882bc08... 20548)
+0xCF1B266d 0x489816a1b58525da 4038
+0x69136Ab2 0x3dd65bcface27189 48966        (PIN 0x3dd65bcf... 24482)
+0xd8765FA8 0x489816a1b58525da 4038
+0x85497369 0xa62d4eb77ce4b31f 26624        (PIN 0xa62d4eb7... 13311)
+0xc8a8CBBF 0x489816a1b58525da 4038
+0x66aFC8Bb 0x759b65fd142cd8ed 25054        (PIN 0x759b65fd... 12526)
+0xb1A64663 0xb0306c273145c8fa 4360         (PIN 0xb0306c27... 2179)
+0x0056b888 0x94f57c1dd1fd8a4d 2732         (PIN 0x94f57c1d... 1365)
+0x0d2580e4 0xcc74151f3af88ef2 23612        (PIN 0xcc74151f... 11805)
+0xAd28EFa8 0xc06774590c76dc5f 28546        (PIN 0xc0677459... 14272)
+
+# RUN 3 (Pass 13) -- all 21 suites, real transaction boundaries (--isolate), fork block 26542884
+[PASS] test_cb_flashLoan_cannotBypassSupplyCap() (gas: 614298)
+[PASS] test_cb_liquidate_reentersVaultFallbackExit() (gas: 2220038)
+[PASS] test_cb_repay_reentersWithdraw_zeroGain() (gas: 1645109)
+[PASS] test_cb_supplyCollateral_cannotBorrowUnpaid() (gas: 987324)
+[PASS] test_cb_supplyCollateral_withdrawSelfLoop_reversesInflow() (gas: 915505)
+[PASS] test_cb_supply_reentersWithdraw_zeroGain() (gas: 562973)
+[PASS] test_fee_live10pct_accrualAndClaim() (gas: 1645550)
+[PASS] test_vault_directSettle_and_mintWithdrawTwins() (gas: 3271804)
+[PASS] test_vault_fullRedeemAfterBadDebt_noManagedUnderflow() (gas: 2712651)
+[PASS] test_heap_15Borrowers_500Ops_fullInvariant() (gas: 417794259)
+[PASS] test_signals_P21_pruneAndSuspectActivationInteraction() (gas: 1789853)
+[PASS] test_signals_T19_delegateGuardianOrdering() (gas: 390738)
+[PASS] test_signals_T20_heartbeatAndSyncQuorumFrontier() (gas: 577742)
+[PASS] test_liquidate_E15_E16_seizeAllRejectedOnSolventUnhealthy() (gas: 2059418)
+[PASS] test_morphoExitBook_fullLifecycle_with25pctServiceFee() (gas: 1928504)
+[PASS] test_steward_T24_crossFieldBounds() (gas: 280673)
+Ran 21 test suites in 454.26s (487.36s CPU time): 48 tests passed, 0 failed, 0 skipped (48 total tests)
