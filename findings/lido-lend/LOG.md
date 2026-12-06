@@ -77,3 +77,10 @@ Branch: `cursor/lido-lend-audit`. Harness: Money Hunter pipeline, policy `standa
 - Directed the one branch randomness could not reach (bad-debt write-off, needs >99.4% LTV): executed at 99.82%, accounting clean.
 - Four harness errors found and corrected mid-pass (unbounded fuzzer, test-frame memory limit, faucet `deal` semantics, one broken keccak command); none were protocol results.
 - Verified count remains 0.
+
+## 2026-12-02 — Pass 13 (off-chain daemon, adapters, MorphoExitBook, callbacks, live fee, heap fuzz, GuardianSignals, IRM/EasyTrack/ownership)
+
+- Audited all remaining untested surfaces across the full scope: `lend-guardian-daemon/src/` (21 TS files, 4,584 LoC; checked early heartbeat, wrong/missing flag, unprivileged suspect, signing-key extraction, and MixBytes fixes), `EthereumGeneralAdapter1` + `LidoLendVaultAdapter` + `Bundler3`, `MorphoExitBook` + `Erc4626ExitBook`, `lend-irm`, Easy Track factories + `LidoLendPreseeder`, `CircuitBreaker`, and all 6 ERC-1967 proxy admins.
+- Measured live onchain state at block 26542884: `market.fee = 10%` to DAO Agent; all 6 proxy admins = DAO Agent; `IrmRouter`/`AdaptiveCurveIrm` owner = DAO Agent, manager = EVMScriptExecutor; `CircuitBreaker.ADMIN` = EVMScriptExecutor; `MorphoExitBook` roles match `Erc4626ExitBook`. Re-checked `lend.lido.fi` (still static teaser).
+- Executed 16 new fork tests across 4 suites (`CallbackReentrancy`, `FeeAndVaultEdge`, `HeapAndSignals`, `MorphoBookAndSteward`) covering all 5 `LidoLend` callbacks, live 10% fee claim, 100% vault exit after bad debt, direct `vault.settle()` & `mint`/`withdraw` twins, 15-borrower 500-op `MaxHeap` invariant fuzz, `GuardianSignals` T19/T20/P21, `MorphoExitBook` with 25% `serviceFee`, `RiskStewardDashboard` T24, and `liquidate` E15/E16.
+- Full isolated suite at fork block 26542884: 48/48 tests pass across 21 suites. Verified count remains 0.

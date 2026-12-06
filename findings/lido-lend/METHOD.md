@@ -448,3 +448,45 @@ Fork block 26538257; 32 tests / 17 suites pass with `--isolate`. Sources and run
 ## Result
 
 **0 Critical. 0 High.** 32,000 random actions and the directed bad-debt branch broke no invariant.
+
+---
+
+# PASS 13 — closing every remaining untested surface across the full scope (2026-12-02)
+
+Audited our own Pass 9–12 coverage and targeted every remaining component that had not yet received full 8-method structural analysis and execution: `lend-guardian-daemon/src/` (4,584 LoC), `EthereumGeneralAdapter1` + `LidoLendVaultAdapter` + `Bundler3`, `MorphoExitBook` (previously 0 fork tests), all 5 `LidoLend` callbacks, live 10% protocol fee & vault bad-debt/settle/mint/withdraw edges, 15-borrower `MaxHeapLib`/`SettlementQueueLib` invariants, `GuardianSignals` T19/T20/P21, `RiskStewardDashboard` T24, `liquidate` E15/E16, `lend-irm` + Easy Track factories + `LidoLendPreseeder` + `CircuitBreaker` ownership, all 6 proxy admins, and a `lend.lido.fi` re-check.
+
+Fork: mainnet via publicnode, block **26542884**. Full isolated suite: **48 tests / 21 suites pass (`--isolate`, 0 failed)**.
+
+## 1. Off-chain & periphery surfaces read in full
+
+| Surface | Scope check | Result |
+|---|---|---|
+| `lend-guardian-daemon/src/` (21 TS files, 4,584 LoC) | Early heartbeat, wrong/missing flag, unprivileged suspect, signing-key extraction; MixBytes fix re-tests (`#canPrecede`, paired-supply check, `reusableWork` newest-event guard, `logQuorum`, foreign-receipt reread, `clearPendingNonces`) | **CLEAN** — `SupplyCollateral` is always adjacent (`logIndex + 1`) to its controller classification; dust/seize/top-up/heartbeat sequences preserve contributor set; `src/` never handles raw private keys or logs signed payloads; `onBehalf` tainted-deposit flagging is documented in README |
+| `EthereumGeneralAdapter1` + `LidoLendVaultAdapter` + `Bundler3` | Initiator gating, reenterHash, approval isolation, Lido stake/wrap/unwrap | **CLEAN** — no approval theft or initiator bypass (`stakeEth` 1–2 wei stETH corner case is upstream Morpho Bundler3, revert only) |
+| `ExitBookBase` + `Erc4626ExitBook` + `MorphoExitBook` + `ExitBookLib` + `AssetRecoverer` | Twin parity, CEI, `assetsOut == fillAssets`, service fee math, ramp edges, `minFillAssets`, pause/cancel | **CLEAN** — executed on `MorphoExitBook` below |
+| `IrmRouter` + `AdaptiveCurveIrm` + `AdaptiveCurveMathLib` + `IrmConfigFactory` + Easy Track factories (7) + `LidoLendPreseeder` + `CircuitBreaker` | Config clamping, accrue-before-apply (`LidoLendApplyIrmConfig`), `onlyTrustedCaller`, `EXECUTOR_ROLE`, live ownership | **CLEAN** — all 6 ERC-1967 proxy admins = DAO Agent; `IrmRouter`/`AdaptiveCurveIrm` owner = DAO Agent, manager = EVMScriptExecutor; core owner = `LidoLendOwner`; `CircuitBreaker.ADMIN` = EVMScriptExecutor |
+| `https://lend.lido.fi` re-check (2026-12-02) | Web dapp launch check | Still static coming-soon page ("Security-First Lending"), no JS/wallet/forms |
+
+## 2. Live onchain measurements added (block 26542884)
+
+- **Live market fee**: `market.fee = 0.1e18` (**10% protocol fee live**), `feeRecipient = 0x3e40D73E…` (DAO Agent).
+- **`MorphoExitBook` roles**: `DEFAULT_ADMIN` = DAO Agent, `ALLOWLIST_MANAGER` = EVMScriptExecutor (same safer-direction drift vs `roles.md` as `Erc4626ExitBook`), `PAUSER` = `0x1011E8a0…`, `FEE_MANAGER` / `RESUMER` / `RECOVERER` = none (0 members); `MAX_REQUEST_LIFETIME = 7,776,000 s` (90 d), `serviceFee = 0`, `feeRecipient = DAO Agent`.
+- **All 6 proxy admins** (`LidoLend`, `IrmRouter`, `Controller`, `Vault`, `Guardians`, `Oracle`): `0x3e40D73E…` (DAO Agent).
+
+## 3. Pass 13 executed fork tests (16 new tests / 4 suites, `--isolate`)
+
+| Lead | Suite / Test | Observed (number) | Verdict |
+|---|---|---|---|
+| All 5 `LidoLend` callbacks (`_hookInProgress` resets before callbacks) | `CallbackReentrancy` (6 tests) | `onMorphoSupply`/`onMorphoRepay` reentering `withdraw`: prober gain ≤ 0, strict WETH conservation; `onMorphoSupplyCollateral` borrowing unpaid collateral reverts; `onMorphoSupplyCollateral` self-withdraw loop yields 0 wstETH gain and reverses inflow to exact baseline; `onMorphoLiquidate` calling `vault.fallbackExit` fails closed (`WETH.transfer reverted` on unpaid `repaidAssets`); `flashLoan` over `supplyCap` reverts | **KILLED** — zero value extraction across all 5 callbacks |
+| Live 10% protocol fee accrual & claim (Crit: fee theft/freeze) | `FeeAndVaultEdge.test_fee_live10pct_*` | 90 d accrual mints `7,408,907,323,964,494,339,513` fee shares to DAO Agent; unauthorized withdraw reverts; DAO Agent claims `7,411,387,974,938,067` wei WETH exact | **KILLED** — fees protected & withdrawable |
+| Vault `_managedSupplyShares` underflow on full exit after bad debt | `FeeAndVaultEdge.test_vault_fullRedeemAfterBadDebt_*` | 180 d high-util bad-debt write-off -> borrow totals 0 -> both vault depositors redeem 100% (`101.147` + `29.333` WETH) + DAO claims fees -> `_managedSupplyShares <= core supplyShares`, zero revert | **KILLED** — algebraically and empirically safe |
+| `LidoLendERC4626` `mint`/`withdraw` twins + direct `vault.settle()` | `FeeAndVaultEdge.test_vault_directSettle_*` | `mint`/`withdraw` keep managed ≤ actual; `vault.settle()` across 2 opted-in borrowers burns `59.946` vault shares pro-rata for `47.931` wstETH / `59.946` WETH debt; repeat reverts `NothingSettled` | **KILLED** |
+| Multi-borrower `MaxHeapLib` + `SettlementQueueLib` invariants | `HeapAndSignals.test_heap_15Borrowers_500Ops_*` | 15 borrowers, 500 ops (228 state-changing mutations: borrow, partial/full repay, supply/withdraw collateral, settle): parent ≥ child, exact 1:1 membership & risk keys, `nextSettlementBorrower == heap[0] == true max` after every step | **KILLED** |
+| `GuardianSignals` T19 / T20 / P21 + activation interaction | `HeapAndSignals` (3 tests) | T19: delegate/guardian mutual exclusion + `replaceGuardian(g2, d2)` promotion hold; T20: quorum-2 frontier crossing, permissionless `syncQuorumFrontier` after quorum lower, 256-block lookback revert hold; P21: `prune` lapses unlatched derived ban while `unflag` latches before removal; `suspect`/`unsuspect` shifts `unlockTime` by exact `delayPerSuspect` | **KILLED** |
+| `MorphoExitBook` lifecycle + 25% protocol `serviceFee` | `MorphoBookAndSteward.test_morphoExitBook_*` | 20 WETH fill at 2% ramp → `19.6` receiver / `0.3` filler / `0.1` service fee; 30 WETH fill at 12 h midpoint (6%) → `28.2` / `1.35` / `0.45`; book residual 0; auth revoke blocks fill; disallow keeps open request fillable; pause blocks fill & leaves cancel live | **KILLED** |
+| `RiskStewardDashboard` T24 cross-field bounds | `MorphoBookAndSteward.test_steward_T24_*` | `min > max`, `max == quorumDelay`, `quorumDelay > 7 d`, `minDeposit > minActivation`, `lock > 7 d`, and loosening all revert; valid +60 s tighten succeeds | **KILLED** |
+| `LidoLend.liquidate` E15/E16 seize-all on solvent unhealthy borrower | `MorphoBookAndSteward.test_liquidate_E15_E16_*` | At ~98.2% LTV (unhealthy, solvent), `liquidate(seizedAssets = 100 wstETH, repaidShares = 0)` reverts (`PositionAccountingMismatch`); `liquidate(0, allBorrowShares)` leaves residual collateral and socializes 0 bad debt | **KILLED** |
+
+## Result
+
+**0 Critical. 0 High.** Full isolated suite: **48 / 48 tests pass across 21 suites** at fork block 26542884. Every remaining in-scope contract, callback, off-chain daemon file, and Cyfrin resolved fix has now been verified.

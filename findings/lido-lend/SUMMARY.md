@@ -115,3 +115,9 @@ One harness correction recorded (isolate=false artifact) with both false reading
 | Pass | Artifact | Actions | Invariants | Verified crit/high |
 |---|---|---:|---|---:|
 | 12 | METHOD.md §Pass 12, method-tests/Campaign.t.sol, BadDebtBranch.t.sol | 32,000 random + directed bad-debt branch | 7, held after every step | **0** |
+
+## Addendum — pass 13 (remaining scope sweep + 16 new fork tests, 2026-12-02)
+
+| Pass | Artifact | Scope covered | Isolated fork tests | Verified crit/high |
+|---|---|---|---:|---:|
+| 13 | METHOD.md §Pass 13, method-tests/{CallbackReentrancy,FeeAndVaultEdge,HeapAndSignals,MorphoBookAndSteward}.t.sol | `lend-guardian-daemon/src/`, Bundler3 adapters, `MorphoExitBook`, all 5 `LidoLend` callbacks, live 10% fee + vault bad-debt/settle/twins, 15-borrower `MaxHeap` fuzz, `GuardianSignals` T19/T20/P21, `RiskStewardDashboard` T24, `liquidate` E15/E16, `lend-irm`/EasyTrack/all 6 proxy admins, `lend.lido.fi` re-check | 48 / 48 pass (21 suites, block 26542884) | **0** |
