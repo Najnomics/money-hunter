@@ -1,0 +1,170 @@
+# Core family — run log
+# fork: anvil on https://gateway.tenderly.co/public/mainnet, block 26571064
+# harness: targets/lido-full/_harness/core (test -> findings/lido-full/core/tests)
+# command: forge test --fork-url http://127.0.0.1:8547 --isolate -vv   (foundry forge Version: 1.3.5-foundry-zksync-v0.1.9)
+# date: 2026-12-06 13:39 UTC
+
+## RUN 1 — Measure.t.sol (step 6, live values)
+No files changed, compilation skipped
+Ran 1 test for /Users/najnomics/money-hunter/findings/lido-full/core/tests/Measure.t.sol:Measure
+[PASS] test_measure_liveState() (gas: 1194677)
+Logs:
+  block number: 26571064
+  block timestamp: 1796558999
+  --- Lido ---
+  stETH totalSupply: 9672669.755700228534531070
+  total shares: 7731318.932848661678235647
+  internal shares: 7726807.113611373734830266
+  external shares: 4511.819237287943405381
+  external ether: 5644.746757798231097380
+  internal share rate (1e18 per share): 1.251102152131274421
+  maxExternalRatioBP: 3000
+  contract ETH balance: 10460.503054619303433690
+  buffered ether (counter): 10460.503054619303433690
+  deposits reserve: 0.000000000000000000
+  deposits reserve target: 512.000000000000000000
+  withdrawals reserve: 10460.503054619303433690
+  depositable ether: 0.000000000000000000
+  total EL rewards collected (counter): 246355.687337071598639663
+  stopped: 0
+  staking paused: 0
+  canDeposit: 1
+  stake limit set: 1
+  current stake limit: 150000.000000000000000000
+  max stake limit: 150000.000000000000000000
+  maxStakeLimitGrowthBlocks: 6400
+  prevStakeLimit: 149999.943506740000000000
+  prevStakeBlockNumber: 26571014
+  clValidatorsBalance (wei): 9649404.505887811000000000
+  clPendingBalance (wei): 6648.000000000000000000
+  depositedSinceLastReport: 512.000000000000000000
+  depositedForCurrentReport: 512.000000000000000000
+  --- Withdrawal queue ---
+  lastRequestId: 143846
+  lastFinalizedRequestId: 143411
+  unfinalizedRequestNumber: 435
+  unfinalizedStETH: 91332.349157415548741493
+  lockedEtherAmount: 24564.655924997150285779
+  WQ contract ETH balance: 24564.655924997150285779
+  lastCheckpointIndex: 1300
+  paused: 0
+  bunker mode: 0
+  bunkerModeSinceTimestamp: 115792089237316195423570985008687907853269984665640564039457584007913129639935
+  --- Oracle cadence ---
+  current frame refSlot: 15811199
+  current frame refSlot timestamp: 1796558411
+  seconds since refSlot timestamp: 588
+  frame length (slots) = refSlot - lastProcessingRefSlot: 7200
+  last processing refSlot: 15803999
+  --- Vaults / Burner ---
+  WithdrawalVault ETH balance: 3183.326962696000000000
+  ELRewardsVault ETH balance: 531.826565699389111399
+  burner cover shares requested: 0.000000000000000000
+  burner nonCover shares requested: 0.000000000000000000
+  burner excess stETH: 0.000000000000000000
+  --- Staking router / DSM ---
+  SR staking modules count: 5
+  SR totalFee (1e4): 999
+  SR maxTopUpPerBlockGwei: 3200000000000
+  DSM deposits paused: 0
+  DSM guardian quorum: 4
+  DSM pauseIntentValidityPeriodBlocks: 6646
+  DSM lastDepositBlock: 26557220
+  blocks since last DSM deposit: 13844
+  getStakingModules() bytes length: 5
+Ran 1 test suite in 844.38ms (4.25ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+
+## RUN 2 — CoreLeads.t.sol (step 5, leads with controls)
+Ran 19 tests for /Users/najnomics/money-hunter/findings/lido-full/core/tests/CoreLeads.t.sol:CoreLeads
+[PASS] test_C0_hedgedRoundTrip_noBucketGrows() (gas: 1598495)
+Logs:
+  C-0 staked (ETH): 1.000000000000000000
+  C-0 ethToLock paid for the whole finalized range: 91333.349157415548741490
+  C-0 sharesToBurn for the whole range: 73012.347163398626039904
+  C-0 claimable for the test request: 0.999999999999999996
+  C-0 ETH received by user: 0.999999999999999996
+  C-0 user rounding loss (staked - received, wei of ETH): 0.000000000000000004
+  C-0 WQ shares before: 73011.944350966615147271
+  C-0 WQ shares after (shares not belonging to any request): 0.396482812023723156
+[PASS] test_C11_permit_replayAndGuards() (gas: 1011373)
+Logs:
+  C-11 nonce after two permits: 2
+[PASS] test_C13_allowanceRounding_gainIsDust() (gas: 1156649)
+Logs:
+  C-13 allowance (wei stETH): 1000000000000000000
+  C-13 shares the allowance is worth (floor): 799295244034615791
+  C-13 shares actually moved: 799295244034615792
+  C-13 value of the extra shares over the allowance (wei, rounded down): 0
+[PASS] test_C14_requestOwnedByQueue_isStuck() (gas: 1952291)
+Logs:
+  C-14 ETH claimable only by the WQ itself: 0.999999999999999996
+  C-14 stETH locked in the second stuck request: 0.999999999999999998
+[PASS] test_C15a_reenterClaim_paidOnce() (gas: 1741280)
+Logs:
+  C-15a re-entry attempts: 1
+  C-15a re-entry reverts: 1
+  C-15a ETH paid out: 0.999999999999999996
+[PASS] test_C15b_claimInsideErc721Callback_paysOnce() (gas: 1637687)
+Logs:
+  C-15b claims made inside the callback: 1
+  C-15b ETH paid to the receiver: 0.999999999999999996
+[PASS] test_C16_pausedQueue_claimsStillWork() (gas: 1428834)
+Logs:
+  C-16 claimed while paused (ETH): 0.999999999999999997
+[PASS] test_C17_stakeLimit_threshold() (gas: 256183)
+Logs:
+  C-17 current stake limit: 150000.000000000000000000
+  C-17 limit after a 1 ETH submit in the same block: 149999.000000000000000000
+[PASS] test_C18_reserveTarget_instantVsDeferred() (gas: 423848)
+Logs:
+  C-18 depositable before: 0.000000000000000000
+  C-18 depositable after raising the target: 0.000000000000000000
+[PASS] test_C2a_smallestRequest_roundTrip() (gas: 1478710)
+Logs:
+  C-3d claimable: 0.000000000000000098
+  C-2a shares for a 100 wei request: 79
+  C-2a request share rate (1e27): 1265822784810126582278481012
+  C-2a live share rate (1e27): 1263036739924272847629887107
+  C-2a paid for a 100 wei request (wei): 98
+[PASS] test_C2b_amountRange_guards() (gas: 815003)
+[PASS] test_C2c_batchSemantics() (gas: 824798)
+[PASS] test_C3a_finalize_nominal_claimsEqualStETH() (gas: 1930332)
+Logs:
+  C-3a ethToLock (whole live backlog + 2 requests): 91335.349157415548741488
+  C-3a claimable request 1: 0.999999999999999996
+  C-3a claimable request 2: 1.999999999999999997
+  C-3a rounding loss request 1 (wei): 4
+  C-3a rounding loss request 2 (wei): 3
+[PASS] test_C3b_finalize_discounted_fundsCoverClaims() (gas: 3665338)
+Logs:
+  C-3b price of the range [A..C] at 90 % rate: 5.399999999999999992
+  C-3b ethToLock actually locked: 5.399999999999999992
+  C-3b claim A (requested 1 stETH): 0.899999999999999997
+  C-3b claim B (requested 2 stETH): 1.799999999999999996
+  C-3b claim C (requested 3 stETH): 2.699999999999999997
+  C-3b dust for the range (price - claims): 2
+  C-3b WQ dust after finalize (balance - locked): 0.000000000000000000
+  C-3b user received for 1 stETH: 0.899999999999999997
+[PASS] test_C3c_finalizeTwice_secondReverts() (gas: 1266006)
+[PASS] test_C3d_claimTwice_secondReverts() (gas: 1329149)
+Logs:
+  C-3d claimable: 0.999999999999999996
+  C-3d total paid after two claim attempts: 0.999999999999999996
+[PASS] test_C5_liveAllocation_unchangedByARequest() (gas: 1070653)
+Logs:
+  C-5 depositable before: 0.000000000000000000
+  C-5 depositable after a 1 ETH stake + request: 0.000000000000000000
+  C-5 deposits reserve: 0.000000000000000000
+  C-5 deposits reserve target: 512.000000000000000000
+  C-5 withdrawals reserve: 10461.503054619303433690
+[PASS] test_C6_wrapOneWei() (gas: 606650)
+Logs:
+  C-6 wstETH minted for 1 wei stETH: 0
+  C-6 stETH returned for 1 wei wstETH: 1
+[PASS] test_C8_forcedEth_isUnaccounted() (gas: 811147)
+Logs:
+  C-8 Lido balance - buffered counter (ETH): 1.000577021548053172
+  C-8 WQ balance - locked (ETH): 1.000000000000000001
+  C-8 share-rate change (wei per share): 0
+  C-8 totalSupply change (wei): 0
+Ran 1 test suite in 978.78ms (32.48ms CPU time): 19 tests passed, 0 failed, 0 skipped (19 total tests)
