@@ -48,6 +48,7 @@ struct WithdrawalRequestStatus {
 }
 
 interface IWQ {
+    function onOracleReport(bool, uint256, uint256) external;
     function requestWithdrawalsWstETH(uint256[] calldata, address) external returns (uint256[] memory);
     function requestWithdrawals(uint256[] calldata, address) external returns (uint256[] memory);
     function prefinalize(uint256[] calldata, uint256) external view returns (uint256 ethToLock, uint256 sharesToBurn);
@@ -68,8 +69,23 @@ interface IWQ {
     function pauseFor(uint256) external;
 }
 
+interface IVaults {
+    function withdrawWithdrawals(uint256) external;
+    function withdrawRewards(uint256) external returns (uint256);
+    function addWithdrawalRequests(bytes[] calldata, uint64[] calldata) external payable;
+}
+
+interface ILidoGates {
+    function withdrawDepositableEther(uint256, uint256) external;
+    function mintShares(address, uint256) external;
+    function processClStateUpdate(uint256, uint256, uint256) external;
+    function pauseStaking() external;
+    function receiveELRewards() external payable;
+}
+
 interface IBurner {
     function requestBurnShares(address, uint256) external;
+    function requestBurnMyShares(uint256) external;
     function commitSharesToBurn(uint256) external;
     function getSharesRequestedToBurn() external view returns (uint256 coverShares, uint256 nonCoverShares);
 }
@@ -165,6 +181,60 @@ contract CoreLeads is Test {
 
     function _rate() internal view returns (uint256) {
         return lido.getTotalPooledEther() * 1e27 / lido.getTotalShares();
+    }
+
+    // ---------------------------------------------------------------- C-9 role gates
+
+    /// C-9: every privileged entry point of the core, called by a plain account, fails closed.
+    function test_C9_roleGates_failClosed() public {
+        vm.deal(address(this), address(this).balance + 10 ether);
+        uint256 reverts;
+
+        vm.expectRevert();
+        IVaults(WITHDRAWAL_VAULT).withdrawWithdrawals(1);
+        reverts++;
+        vm.expectRevert();
+        IVaults(EL_REWARDS_VAULT).withdrawRewards(1);
+        reverts++;
+        vm.expectRevert();
+        IVaults(WITHDRAWAL_VAULT).addWithdrawalRequests(new bytes[](0), new uint64[](0));
+        reverts++;
+        vm.expectRevert();
+        ILidoGates(LIDO).withdrawDepositableEther(1, 0);
+        reverts++;
+        vm.expectRevert();
+        ILidoGates(LIDO).mintShares(user, 1);
+        reverts++;
+        vm.expectRevert();
+        ILidoGates(LIDO).processClStateUpdate(block.timestamp, 0, 0);
+        reverts++;
+        vm.expectRevert();
+        ILidoGates(LIDO).pauseStaking();
+        reverts++;
+        vm.expectRevert();
+        ILidoGates(LIDO).receiveELRewards{value: 1}();
+        reverts++;
+        vm.expectRevert();
+        burner.requestBurnShares(user, 1);
+        reverts++;
+        vm.expectRevert();
+        burner.requestBurnMyShares(1);
+        reverts++;
+        vm.expectRevert();
+        burner.commitSharesToBurn(1);
+        reverts++;
+        vm.expectRevert();
+        wq.onOracleReport(true, block.timestamp - 1, block.timestamp - 1);
+        reverts++;
+        // a plain account cannot finalize, even with the right value (Lido holds FINALIZE_ROLE)
+        uint256 lastId = wq.getLastRequestId();
+        vm.deal(address(this), address(this).balance + 1 ether);
+        vm.expectRevert();
+        wq.finalize{value: 1}(lastId + 1, 1);
+        reverts++;
+
+        emit log_named_uint("C-9 privileged entry points called by a plain account, all reverted", reverts);
+        assertEq(reverts, 13);
     }
 
     function _one(uint256 id) internal view returns (uint256[] memory ids) {

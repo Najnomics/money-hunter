@@ -2,7 +2,7 @@
 # fork: anvil on https://gateway.tenderly.co/public/mainnet, block 26571064
 # harness: targets/lido-full/_harness/core (test -> findings/lido-full/core/tests)
 # command: forge test --fork-url http://127.0.0.1:8547 --isolate -vv   (foundry forge Version: 1.3.5-foundry-zksync-v0.1.9)
-# date: 2026-12-06 13:39 UTC
+# date: 2026-12-06 13:43 UTC
 
 ## RUN 1 — Measure.t.sol (step 6, live values)
 No files changed, compilation skipped
@@ -72,11 +72,12 @@ Logs:
   DSM lastDepositBlock: 26557220
   blocks since last DSM deposit: 13844
   getStakingModules() bytes length: 5
-Ran 1 test suite in 844.38ms (4.25ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+Ran 1 test suite in 1.07s (3.17ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
 
 ## RUN 2 — CoreLeads.t.sol (step 5, leads with controls)
-Ran 19 tests for /Users/najnomics/money-hunter/findings/lido-full/core/tests/CoreLeads.t.sol:CoreLeads
-[PASS] test_C0_hedgedRoundTrip_noBucketGrows() (gas: 1598495)
+No files changed, compilation skipped
+Ran 20 tests for /Users/najnomics/money-hunter/findings/lido-full/core/tests/CoreLeads.t.sol:CoreLeads
+[PASS] test_C0_hedgedRoundTrip_noBucketGrows() (gas: 1598517)
 Logs:
   C-0 staked (ETH): 1.000000000000000000
   C-0 ethToLock paid for the whole finalized range: 91333.349157415548741490
@@ -89,13 +90,13 @@ Logs:
 [PASS] test_C11_permit_replayAndGuards() (gas: 1011373)
 Logs:
   C-11 nonce after two permits: 2
-[PASS] test_C13_allowanceRounding_gainIsDust() (gas: 1156649)
+[PASS] test_C13_allowanceRounding_gainIsDust() (gas: 1156633)
 Logs:
   C-13 allowance (wei stETH): 1000000000000000000
   C-13 shares the allowance is worth (floor): 799295244034615791
   C-13 shares actually moved: 799295244034615792
   C-13 value of the extra shares over the allowance (wei, rounded down): 0
-[PASS] test_C14_requestOwnedByQueue_isStuck() (gas: 1952291)
+[PASS] test_C14_requestOwnedByQueue_isStuck() (gas: 1952313)
 Logs:
   C-14 ETH claimable only by the WQ itself: 0.999999999999999996
   C-14 stETH locked in the second stuck request: 0.999999999999999998
@@ -104,7 +105,7 @@ Logs:
   C-15a re-entry attempts: 1
   C-15a re-entry reverts: 1
   C-15a ETH paid out: 0.999999999999999996
-[PASS] test_C15b_claimInsideErc721Callback_paysOnce() (gas: 1637687)
+[PASS] test_C15b_claimInsideErc721Callback_paysOnce() (gas: 1637721)
 Logs:
   C-15b claims made inside the callback: 1
   C-15b ETH paid to the receiver: 0.999999999999999996
@@ -119,7 +120,7 @@ Logs:
 Logs:
   C-18 depositable before: 0.000000000000000000
   C-18 depositable after raising the target: 0.000000000000000000
-[PASS] test_C2a_smallestRequest_roundTrip() (gas: 1478710)
+[PASS] test_C2a_smallestRequest_roundTrip() (gas: 1478732)
 Logs:
   C-3d claimable: 0.000000000000000098
   C-2a shares for a 100 wei request: 79
@@ -127,7 +128,7 @@ Logs:
   C-2a live share rate (1e27): 1263036739924272847629887107
   C-2a paid for a 100 wei request (wei): 98
 [PASS] test_C2b_amountRange_guards() (gas: 815003)
-[PASS] test_C2c_batchSemantics() (gas: 824798)
+[PASS] test_C2c_batchSemantics() (gas: 824822)
 [PASS] test_C3a_finalize_nominal_claimsEqualStETH() (gas: 1930332)
 Logs:
   C-3a ethToLock (whole live backlog + 2 requests): 91335.349157415548741488
@@ -157,14 +158,17 @@ Logs:
   C-5 deposits reserve: 0.000000000000000000
   C-5 deposits reserve target: 512.000000000000000000
   C-5 withdrawals reserve: 10461.503054619303433690
-[PASS] test_C6_wrapOneWei() (gas: 606650)
+[PASS] test_C6_wrapOneWei() (gas: 606672)
 Logs:
   C-6 wstETH minted for 1 wei stETH: 0
   C-6 stETH returned for 1 wei wstETH: 1
-[PASS] test_C8_forcedEth_isUnaccounted() (gas: 811147)
+[PASS] test_C8_forcedEth_isUnaccounted() (gas: 811169)
 Logs:
   C-8 Lido balance - buffered counter (ETH): 1.000577021548053172
   C-8 WQ balance - locked (ETH): 1.000000000000000001
   C-8 share-rate change (wei per share): 0
   C-8 totalSupply change (wei): 0
-Ran 1 test suite in 978.78ms (32.48ms CPU time): 19 tests passed, 0 failed, 0 skipped (19 total tests)
+[PASS] test_C9_roleGates_failClosed() (gas: 711864)
+Logs:
+  C-9 privileged entry points called by a plain account, all reverted: 13
+Ran 1 test suite in 989.51ms (48.70ms CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)
