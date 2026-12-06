@@ -83,11 +83,75 @@ interface ILidoGates {
     function receiveELRewards() external payable;
 }
 
+interface IOracleFrames {
+    function getCurrentFrame() external view returns (uint256 refSlot, uint256 refSlotTimestamp);
+}
+
 interface IBurner {
     function requestBurnShares(address, uint256) external;
     function requestBurnMyShares(uint256) external;
     function commitSharesToBurn(uint256) external;
     function getSharesRequestedToBurn() external view returns (uint256 coverShares, uint256 nonCoverShares);
+}
+
+struct AOReportData {
+    uint256 consensusVersion;
+    uint256 refSlot;
+    uint256 clValidatorsBalanceGwei;
+    uint256 clPendingBalanceGwei;
+    uint256[] stakingModuleIdsWithNewlyExitedValidators;
+    uint256[] numExitedValidatorsByStakingModule;
+    uint256[] stakingModuleIdsWithUpdatedBalance;
+    uint256[] validatorBalancesGweiByStakingModule;
+    uint256 withdrawalVaultBalance;
+    uint256 elRewardsVaultBalance;
+    uint256 sharesRequestedToBurn;
+    uint256[] withdrawalFinalizationBatches;
+    uint256 simulatedShareRate;
+    bool isBunkerMode;
+    bytes32 vaultsDataTreeRoot;
+    string vaultsDataTreeCid;
+    uint256 extraDataFormat;
+    bytes32 extraDataHash;
+    uint256 extraDataItemsCount;
+}
+
+interface IAccountingOracle {
+    function submitReportData(AOReportData calldata data, uint256 contractVersion) external;
+    function submitReportExtraDataEmpty() external;
+    function submitReportExtraDataList(bytes calldata data) external;
+}
+
+interface IExitBusOracle {
+    function submitReportData(EBReportData calldata data, uint256 contractVersion) external;
+}
+
+struct EBReportData {
+    uint256 consensusVersion;
+    uint256 refSlot;
+    uint256 requestsCount;
+    uint256 dataFormat;
+    bytes data;
+}
+
+interface IHashConsensus {
+    function submitReport(uint256 slot, bytes32 report, uint256 consensusVersion) external;
+    function setQuorum(uint256) external;
+    function disableConsensus() external;
+    function addMember(address, uint256) external;
+    function removeMember(address, uint256) external;
+    function setFrameConfig(uint256, uint256) external;
+    function setFastLaneLengthSlots(uint256) external;
+    function setReportProcessor(address) external;
+    function getIsMember(address) external view returns (bool);
+    function getQuorum() external view returns (uint256);
+    function getMembers() external view returns (address[] memory);
+}
+
+interface IDaemonConfig {
+    function set(string calldata, bytes calldata) external;
+    function update(string calldata, bytes calldata) external;
+    function unset(string calldata) external;
 }
 
 /// @dev sends its balance to `to` by self-destructing (forced ETH, unaccounted by the receiver).
@@ -155,6 +219,12 @@ contract CoreLeads is Test {
     address internal constant CIRCUIT_BREAKER = 0x6019CB557978296BA3C08a7B73225C0975DFB2F7;
     address internal constant WITHDRAWAL_VAULT = 0xB9D7934878B5FB9610B3fE8A5e441e8fad7E293f;
     address internal constant EL_REWARDS_VAULT = 0x388C818CA8B9251b393131C08a736A67ccB19297;
+    address internal constant ACCOUNTING_ORACLE = 0x852deD011285fe67063a08005c71a85690503Cee;
+    address internal constant EXIT_BUS_ORACLE = 0x0De4Ea0184c2ad0BacA7183356Aea5B8d5Bf5c6e;
+    address internal constant HASH_CONSENSUS = 0xD624B08C83bAECF0807Dd2c6880C3154a5F0B288;
+    address internal constant DAEMON_CONFIG = 0xbf05A929c3D7885a6aeAd833a992dA6E5ac23b09;
+    bytes4 internal constant SENDER_NOT_ALLOWED = bytes4(keccak256("SenderNotAllowed()"));
+    bytes4 internal constant NON_MEMBER = bytes4(keccak256("NonMember()"));
 
     uint256 internal constant FORK_BLOCK = 26571064;
     bytes32 internal constant PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
@@ -235,6 +305,80 @@ contract CoreLeads is Test {
 
         emit log_named_uint("C-9 privileged entry points called by a plain account, all reverted", reverts);
         assertEq(reverts, 13);
+    }
+
+    // ---------------------------------------------------------------- C-20 oracle stack gates
+
+    /// C-20: the oracle stack's entry points, called by a plain account, fail closed at the sender gate
+    ///       (exact error checked where the gate has its own error). Access control only; the logic
+    ///       behind these gates was not audited by this family.
+    function test_C20_oracleStack_senderGates_failClosed() public {
+        IAccountingOracle ao = IAccountingOracle(ACCOUNTING_ORACLE);
+        (uint256 refSlot,) = IOracleFrames(ACCOUNTING_ORACLE).getCurrentFrame();
+        AOReportData memory data = AOReportData({
+            consensusVersion: 1,
+            refSlot: refSlot,
+            clValidatorsBalanceGwei: 0,
+            clPendingBalanceGwei: 0,
+            stakingModuleIdsWithNewlyExitedValidators: new uint256[](0),
+            numExitedValidatorsByStakingModule: new uint256[](0),
+            stakingModuleIdsWithUpdatedBalance: new uint256[](0),
+            validatorBalancesGweiByStakingModule: new uint256[](0),
+            withdrawalVaultBalance: 0,
+            elRewardsVaultBalance: 0,
+            sharesRequestedToBurn: 0,
+            withdrawalFinalizationBatches: new uint256[](0),
+            simulatedShareRate: 0,
+            isBunkerMode: false,
+            vaultsDataTreeRoot: bytes32(0),
+            vaultsDataTreeCid: "",
+            extraDataFormat: 0,
+            extraDataHash: bytes32(0),
+            extraDataItemsCount: 0
+        });
+        vm.expectRevert(SENDER_NOT_ALLOWED);
+        ao.submitReportData(data, 1);
+        vm.expectRevert(SENDER_NOT_ALLOWED);
+        ao.submitReportExtraDataEmpty();
+        vm.expectRevert(SENDER_NOT_ALLOWED);
+        ao.submitReportExtraDataList(hex"");
+        vm.expectRevert(SENDER_NOT_ALLOWED);
+        ao.submitReportExtraDataList(hex"00");
+
+        IHashConsensus hc = IHashConsensus(HASH_CONSENSUS);
+        assertFalse(hc.getIsMember(user));
+        vm.expectRevert(NON_MEMBER);
+        hc.submitReport(refSlot, keccak256("x"), 1);
+        vm.expectRevert();
+        hc.setQuorum(1);
+        vm.expectRevert();
+        hc.disableConsensus();
+        vm.expectRevert();
+        hc.addMember(user, 1);
+        vm.expectRevert();
+        hc.removeMember(user, 1);
+        vm.expectRevert();
+        hc.setFrameConfig(1, 1);
+        vm.expectRevert();
+        hc.setFastLaneLengthSlots(1);
+        vm.expectRevert();
+        hc.setReportProcessor(user);
+
+        EBReportData memory ebData = EBReportData({consensusVersion: 1, refSlot: refSlot, requestsCount: 0, dataFormat: 0, data: hex""});
+        vm.expectRevert(SENDER_NOT_ALLOWED);
+        IExitBusOracle(EXIT_BUS_ORACLE).submitReportData(ebData, 1);
+
+        IDaemonConfig dc = IDaemonConfig(DAEMON_CONFIG);
+        vm.expectRevert();
+        dc.set("k", hex"00");
+        vm.expectRevert();
+        dc.update("k", hex"00");
+        vm.expectRevert();
+        dc.unset("k");
+
+        emit log_named_uint("C-20 oracle-stack entry points called by a plain account, all reverted at the sender gate", 17);
+        emit log_named_uint("C-20 HashConsensus quorum", hc.getQuorum());
+        emit log_named_uint("C-20 HashConsensus members", hc.getMembers().length);
     }
 
     function _one(uint256 id) internal view returns (uint256[] memory ids) {

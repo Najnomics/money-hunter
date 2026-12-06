@@ -258,10 +258,12 @@ All tests: `tests/CoreLeads.t.sol` on the fork at block 26571064, `--isolate`; l
 | C-16 | Commit on one side, execute on the other | E18 | pause changes claim rights | `test_C16` | paused: request reverts, claim pays 0.999999999999999997 | unpaused claim same amount | 0 | KILLED |
 | C-17 | Push to the edge (shared threshold) | T1 | staking rate limit off by one | `test_C17` | limit + 1 wei reverts `STAKE_LIMIT`; after a 1 ETH submit the limit is 149,999 ETH | — | exact | KILLED |
 | C-18 | Owner-only instant action vs pending order | T1 | changing the deposits-reserve target moves depositable ETH at once | `test_C18` | raising the target: depositable 0 → 0 (applied at the next report); lowering below the stored reserve cuts at once (by reading) | — | 0 | KILLED |
-| X-1 | Find the twin | T7, T8, T9(edge), T16 | VaultHub burn raises the public staking limit / vault deposits consume it | — | — | — | — | handed to the stVaults researcher (message sent); verdict there |
-| X-2 | all | oracle stack | AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig | — | — | — | — | **not audited by this family yet** — the helper that owned this part stopped on an account usage limit before reading anything |
+| X-1 | Find the twin | T7, T8, E9, T16 | VaultHub burn raises the public staking limit / vault deposits consume it | — | — | — | — | handed to the stVaults researcher (message sent); verdict there |
+| C-20 | Ask who controls it (access only) | oracle stack | an oracle-stack entry point is open to a plain account | `test_C20` | 17 entry points of AccountingOracle, HashConsensus, ValidatorsExitBusOracle and OracleDaemonConfig called by a plain account: all revert at the sender gate (`SenderNotAllowed`, `NonMember`, `AccessControl`); quorum 5 of 9 members | — | 0 | KILLED for access control. **Logic behind the gates not audited by this family** (frame/timing twins, extra-data hash chain, sanity-check limits, single-member power) |
 
 ## 8. Measure reality (fork block 26571064, timestamp 1796558999)
+
+Oracle access (from `test_C20`): HashConsensus for the accounting oracle has 9 members, quorum 5; a report can only be submitted by a member (or a `SUBMIT_DATA_ROLE` holder) and must hash to the report the quorum agreed on.
 
 | Quantity | Live value |
 |---|---|
@@ -300,8 +302,9 @@ lost, finalization is only slow.
 11. `vm.deal` sets a balance (it does not add): actors are funded with `balance + amount + cushion`.
 12. An emulated finalization burns the range's shares without lowering Lido's buffered counter, so the share rate shown by the fork rises by 0.944 % afterwards (73,012 shares of 7,731,318). The discount base in `test_C3b` is taken from the live rate at request time; this is an artefact of the emulation, not of the protocol.
 13. The first version of the hedged round trip expected `1 ether − 1` payouts; the real number is `1 ether − 4` (five floor roundings on stake → wrap → unwrap → request).
-14. The helper that owned the oracle stack (AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig) stopped on an account usage limit right after starting its fork node; nothing of that part was read or tested.
+14. The helper that owned the oracle stack (AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig) stopped on an account usage limit right after starting its fork node. I then read the sender gates and frame/consensus code of HashConsensus and AccountingOracle (member-only submission; data must hash to the consensus report; extra data behind a hash chain) and executed the access test `test_C20`. The remaining oracle logic — timing twins across frames, extra-data parsing, every limit of the sanity checker, ExitBus internals — is **not** audited in this campaign yet.
+15. `test_C20` first passed the AccountingOracle report struct to the ExitBus oracle (different layout): the call reverted without data at ABI decoding, not at the gate; fixed with the ExitBus struct so that the exact gate error is asserted.
 
 ## Result line (my part of the core family)
 
-**0 Critical, 0 High** over 19 executed leads (18 KILLED with numbers, 0 REAL) on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the oracle stack (X-2), the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher), SRLib's un-resolved code region, and every audit-driven re-test lead until §6 is filled.
+**0 Critical, 0 High** over 20 executed leads (18 KILLED with numbers, 0 REAL, 2 UNTESTABLE) on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20), the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher), SRLib's un-resolved code region, and every audit-driven re-test lead until §6 is filled.
