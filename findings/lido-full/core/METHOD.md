@@ -258,8 +258,8 @@ reports' own words.
 | ID | Severity | Title (shortened) | Status | Lead |
 |---|---|---|---|---|
 | M-01 | Medium | Division by zero DoS when internal shares reach zero | Fixed | R-7 |
-| M-03 | Medium | Wrong order of external-shares update corrupts rebase events | not read | R-8 |
-| M-04 | Medium | stETH contract can receive external shares, breaking the transfer block | not read | R-8 |
+| M-03 | Medium | Wrong order of external-shares update corrupts rebase events | Fixed (PR #1403, fix review: Fixed) | R-8 |
+| M-04 | Medium | stETH contract can receive external shares, breaking the transfer block | Fixed | R-8 |
 | M-06 | Medium | Rebase smoothing uses total shares instead of internal | not read (code passes internal) | R-9 |
 | M-07 | Medium | Smoothing ignores bad-debt internalization | Acknowledged | oracles (not audited) |
 | M-08 | Medium | Fee recipients partially absorb bad debt in the same report | Acknowledged | oracles (not audited) |
@@ -278,7 +278,7 @@ reports' own words.
 | R-5 | 03 L-5 (Fixed) | total-share overflow on mint | `_mintShares` has `SHARES_OVERFLOW` (`StETH.sol:523`); EXACT/IMMUT byte match | KILLED (byte-level) |
 | R-6 | 03 L-11 (Ack) | ignored return value of `withdrawRewards` | `amount = min(balance, _maxAmount)`; Lido then adds `_elRewardsToWithdraw` (the requested amount) to its counter while the vault may deliver less → counter ≥ real balance only if the vault lacks ETH; `checkELRewardsVaultBalance` makes the oracle report the real balance | UNTESTABLE (needs oracle report); no plain-account path |
 | R-7 | 02 M-01 (Fixed) | internal shares reach zero | `Accounting._simulateOracleReport` reverts `InternalSharesCantBeZero()`; Accounting implementation is an IMMUT byte match | KILLED (byte-level) |
-| R-8 | 02 M-03, M-04 | event order / stETH contract holding external shares | not read in this pass | OPEN |
+| R-8 | 02 M-03, M-04 (Fixed) | sibling check: is the fix in every mint path? | `StETH._mintShares` rejects `address(this)` (`MINT_TO_STETH_CONTRACT`, `StETH.sol:520`) — used by `submit`, `mintShares` and `mintExternalShares` alike; `burnExternalShares` computes both token amounts after the state change (`Lido.sol:960–966`). Lido and StETHPermit are one implementation, byte match EXACT | KILLED (byte-level, every mint path) |
 | R-9 | 02 M-06 | smoothing with internal values | `Accounting` passes `_pre.totalShares - _pre.externalShares` and `_pre.totalPooledEther - _pre.externalEther` (`Accounting.sol:205–206`); IMMUT byte match | KILLED (byte-level) |
 | R-10 | 02 L-10 (Ack) | share rate below 1 | live internal share rate 1.251102 ETH per share | KILLED by measurement (not reachable) |
 
@@ -357,4 +357,4 @@ lost, finalization is only slow.
 
 ## Result line (my part of the core family)
 
-**0 Critical, 0 High** over 20 executed leads (18 KILLED with numbers, 0 REAL, 2 UNTESTABLE) on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20), re-test leads R-6 and R-8 and the 14 reports not tabled yet in §6, the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher), SRLib's un-resolved code region, and every audit-driven re-test lead until §6 is filled.
+**0 Critical, 0 High** over 20 executed leads (18 KILLED with numbers, 0 REAL, 2 UNTESTABLE) on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20), re-test lead R-6 and the 14 reports not tabled yet in §6, the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher), SRLib's un-resolved code region, and every audit-driven re-test lead until §6 is filled.
