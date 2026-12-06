@@ -29,31 +29,38 @@ SC breakdown: Critical loss of user funds needs ≥ $2M at risk; loss of non-use
 
 ## Assets in scope
 
-### Smart contracts — 30 assets (12 read from program page 1; 18 on page 2 NOT machine-readable)
+### Smart contracts — 30 assets (18 identified; 12 on later pages NOT machine-readable)
 
-The program page is client-rendered; only page 1 of the asset list could be read. Working scope below is
-page 1 **plus every repository linked from the official deployment page** (docs v4.1.0,
-`reference/deployed-contracts-v4.1.0.txt`). **OPEN GAP:** confirm against page 2 of the program page.
+The program page (`/program/lido/`) is client-rendered; a second URL form (`/bug-bounty/lido/scope`,
+referenced by the core repo's own `bugbounty.md`) renders server-side but only its first page. Working
+scope = the 18 repositories identified below, pinned to **Lido protocol v4.1.0**
+(`lidofinance/core`, tag `v4.1.0` = `1440c830eb1d0916a436468a71cd73bc8b8deffb`). **OPEN GAP:** 12 older
+assets on later pages were not read — confirm against the program page.
 
-| # | Asset (page 1) | Added |
+| # | Repository | Family in this campaign |
 |---|---|---|
-| 1 | https://github.com/lidofinance/oz-merkle-tree | 2025-06-02 |
-| 2 | https://github.com/lidofinance/validator-ejector | 2025-06-02 |
-| 3 | https://github.com/lidofinance/lido-keys-api | 2025-06-02 |
-| 4 | https://github.com/lidofinance/lido-oracle | 2025-06-02 |
-| 5 | https://github.com/lidofinance/lido-council-daemon | 2025-06-02 |
-| 6 | https://github.com/lidofinance/aragon-apps | 2025-06-02 |
-| 7 | https://github.com/lidofinance/dual-governance | 2025-06-02 |
-| 8 | https://github.com/lidofinance/lido-vesting-escrow | 2025-06-02 |
-| 9 | https://github.com/lidofinance/stonks | 2025-06-02 |
-| 10 | https://github.com/lidofinance/easy-track | 2025-06-02 |
-| 11 | https://github.com/lidofinance/community-staking-module | 2025-06-02 |
-| 12 | https://github.com/lidofinance/circuit-breaker | 2025-06-02 |
+| 1 | https://github.com/lidofinance/core (formerly `lido-dao`; protocol v4.1.0) | core · stvaults · modules |
+| 2 | https://github.com/lidofinance/aave-delivery-infrastructure | stvaults |
+| 3 | https://github.com/lidofinance/community-staking-module | modules |
+| 4 | https://github.com/lidofinance/mev-boost-relay-allowed-list | periphery |
+| 5 | https://github.com/lidofinance/circuit-breaker | periphery |
+| 6 | https://github.com/lidofinance/easy-track | governance |
+| 7 | https://github.com/lidofinance/dual-governance | governance |
+| 8 | https://github.com/lidofinance/aragon-apps | governance |
+| 9 | https://github.com/lidofinance/stonks | periphery |
+| 10 | https://github.com/lidofinance/lido-vesting-escrow | periphery |
+| 11 | https://github.com/lidofinance/oz-merkle-tree | periphery |
+| 12 | https://github.com/lidofinance/lido-l2 | periphery |
+| 13 | https://github.com/lidofinance/lido-l2-with-steth | periphery |
+| 14 | https://github.com/lidofinance/governance-crosschain-bridges | governance / periphery |
+| 15 | https://github.com/lidofinance/lido-oracle | daemons |
+| 16 | https://github.com/lidofinance/validator-ejector | daemons |
+| 17 | https://github.com/lidofinance/lido-keys-api | daemons |
+| 18 | https://github.com/lidofinance/lido-council-daemon | daemons |
 
-Repositories the deployment page links to (treated as in scope until page 2 is confirmed):
-`lido-dao`, `accounting-oracle`, `withdrawal-queue-erc721`, `validator-triggerable-withdrawals`,
-`stvaults`, `lend`, `lend-irm`, `lend-markets`, `lend-guardian-daemon` (the four `lend*` repos were
-audited in the previous campaign, passes 1–13, 0 crit/high — reused, not redone).
+Related, read as dependencies: `execution-delegation-framework` (EDF; named in `core/deployed-mainnet.json`
+as the repository of the deployed DelegationFactory). The four `lend*` repos belong to the separate
+Lido Lend asset list and were audited in the previous campaign (passes 1–13, 0 crit/high).
 
 ### Web & app — 11 assets
 

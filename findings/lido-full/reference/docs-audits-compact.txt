@@ -1,0 +1,479 @@
+Lido on Ethereum (124 reports)​
+11-2026 MixBytes Lido CMv2 Top-Up Control Security Audit​
+  commits: 31e9f1f, 7bdcfb6
+  #06-2026-certora-lido-csm-v3-and-cm-v2-audit
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20CMv2%20Top-Up%20Control%20Security%20Audit%20Report%2011-2026.pdf
+11-2026 MixBytes Lido CuratedVerifier (CMv2) Security Audit​
+  commits: 8845634
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20CuratedVerifier%20%28CMv2%29%20Security%20Audit%20Report%2011-2026.pdf
+11-2026 MixBytes Lido CMv2 ConsolidationMigrator Deployment Verification​
+  commits: af095e4
+  #07-2026-certora-staking-router-v3-audit
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20CMv2%20ConsolidationMigrator%20Deployment%20Verification%20Report%2011-2026.pdf
+11-2026 Composable Security Lido Oracle v8.3.0 Security Consultation​
+  commits: 7d772da0
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V8_3_0%20Security%20Consultation%20Report.pdf
+10-2026 MixBytes Off-chain Audit of Lido Oracle v8.2.0​
+  commits: fff59c8
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Oracle%20v8.2.0%20Diff%20Security%20Audit%20Report%2010-2026.pdf
+10-2026 MixBytes Lido CSM 0x02 Deployment Verification​
+  commits: 4d3de66, 715c871
+  #06-2026-certora-lido-csm-v3-and-cm-v2-audit
+  https://github.com/lidofinance/audits/blob/main/Lido%20CSM%200x02%20Deployment%20Verification%20Report.pdf
+10-2026 MixBytes Lido Easy Track Factories CSM 0x02 Deployment Verification​
+  commits: b5d7455
+  https://github.com/lidofinance/audits/blob/main/Lido%20Easy%20Track%20Factories%20CSM%200x02%20Deployment%20Verification%20Report.pdf
+09-2026 MixBytes Lido Easy Track Factory for Deposit Reserve Target management Security Audit​
+  commits: 99bd732
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Easy%20Track%20for%20Deposit%20Reserve%20Target%20management%20Audit%20Report%2009-2026.pdf
+09-2026 Composable Security Lido Oracle v8.1 Security Audit​
+  commits: 032c228
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V8_1%20Audit%20Report.pdf
+09-2026 MixBytes Lido EDF On-chain Audit​
+  commits: 5572991, 8c4cee2
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20EDF%20On-chain%20Audit%20Report%2009-2026.pdf
+08-2026 MixBytes Lido TokenRateNotifier Security Audit​
+  commits: dc9066b
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20TokenRateNotifier%20Security%20Audit%20Report%2008-2026.pdf
+08-2026 MixBytes Off-chain Audit of Lido Oracle v8.0.6​
+  commits: 57a5f60
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Oracle%20v8.0.6%20Security%20Audit%20Report%2008-2026.pdf
+08-2026 Composable Security Lido EDF On-chain Audit​
+  commits: 5572991, 8c4cee2
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20EDF%20On-chain%20Audit%20Report%2008-2026.pdf
+07-2026 Composable Security Lido Oracle v8.0.2 Security Consultation​
+  commits: 0fb275b7
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V8_0_2%20Security%20Consultation%20Report.pdf
+07-2026 Composable Security Lido Oracle v8.0.3 Security Consultation​
+  commits: 1d0b9440
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V8_0_3%20Security%20Consultation%20Report.pdf
+07-2026 MixBytes Off-chain Audit of Lido Oracle v8.0.5​
+  commits: 61231c3
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Oracle%20v8.0.5%20Security%20Audit%20Report%2007-2026.pdf
+07-2026 Composable Security Lido Oracle v8.0.5 Security Consultation​
+  commits: 2b29cfdc
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V8_0_5%20Security%20Consultation%20Report.pdf
+07-2026 Certora Staking Router v3 Audit​
+  commits: af095e4
+  https://github.com/lidofinance/audits/blob/main/Certora%20Staking%20Router%20v3%20Audit%20Report%2007-2026.pdf
+07-2026 Statemind Staking Router v3 Audit​
+  commits: af095e4
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Staking%20Router%20v3%20Audit%20Report%2007-2026.pdf
+07-2026 MixBytes Staking Router v3 Upgrade Audit​
+  commits: 4c889ca
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Staking%20Router%20v3%20Upgrade%20Audit%20Report%2007-2026.pdf
+07-2026 MixBytes Lido Easy Track Factories (SRv3, CSMv3, CMv2) Security Audit​
+  commits: b5d7455
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Easy%20Track%20Factories%20%28SRv3%20CSMv3%20CMv2%29%20Security%20Audit%20Report%2007-2026.pdf
+07-2026 Ack3 Lido NEST Audit​
+  commits: 10a2499, dc9066b
+  https://github.com/lidofinance/audits/blob/main/Ack3%20Lido%20NEST%20Audit%20Report%2007-2026.pdf
+06-2026 Composable Security Lido Oracle v8 Security Audit​
+  commits: cdd0767
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V8%20Audit%20Report.pdf
+06-2026 Certora Lido CSM v3 and CM v2 Audit​
+  commits: 4d3de66
+  https://github.com/lidofinance/audits/blob/main/Certora%20Lido%20CSM%20v3%20and%20CM%20v2%20Audit%20Report%20-%2006-2026.pdf
+06-2026 Statemind Lido CSM v3 and CM v2 Audit​
+  commits: 4d3de66
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20CSM%20v3%20and%20CM%20v2%20Audit%20Report%2006-2026.pdf
+04-2026 Cyfrin Lido CircuitBreaker Security Audit and Formal Verification​
+  commits: b4b2fbc
+  https://github.com/lidofinance/audits/blob/main/Cyfrin%20CircuitBreaker%20Audit%20Report%2004-2026.pdf
+  https://github.com/lidofinance/audits/blob/main/Cyfrin%20CircuitBreaker%20Formal%20Verification%20Report%2004-2026.pdf
+04-2026 MixBytes Lido CircuitBreaker Security Audit​
+  commits: b4b2fbc
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20CircuitBreaker%20Audit%20Report%2004-2026.pdf
+03-2026 Composable Security Lido Oracle v7.1 Security Audit​
+  commits: b2e9296
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V7_1%20Audit%20Report.pdf
+03-2026 MixBytes Lido DeFi Wrapper MellowStrategyAdapter Security Audit Report 03-2026​
+  commits: 37b0999
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20DeFi%20Wrapper%20MellowStrategyAdapter%20Security%20Audit%20Report%2003-2026.pdf
+03-2026 MixBytes Triggerable Withdrawals Easy Track Security Audit Report​
+  commits: bdd0483
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Easy%20Track%20Security%20Audit%20Report%2003-26.pdf
+03-2026 Certora Lido V3 Security Assessment Fix Review​
+  commits: 702ef9d
+  #12-2025-certora-lido-v3-security-audit
+  https://github.com/lidofinance/audits/blob/main/Certora%20Lido%20V3%20Smart%20Contracts%20Security%20Assessment%20Report%20fix%20review%2003-26.pdf
+03-2026 MixBytes Lido V3 Security Audit​
+  commits: 702ef9d
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20v3%20Security%20Audit%20Report%2003-26.pdf
+03-2026 MixBytes Lido EasyTrack stVaults Security Audit​
+  commits: 1330bcf
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Easy%20Track%20stVaults%20Security%20Audit%20Report%2003-26.pdf
+01-2026 Sigma Prime Lido BLS Library Security Audit​
+  commits: 33f2f59
+  https://github.com/lidofinance/audits/blob/main/Sigma%20Prime%20-%20Lido%20BLS%20Library%20Security%20Assessment%20Report%20v2.0%20-%2001-2026.pdf
+01-2026 MixBytes CSM Performance Oracle Security Audit​
+  commits: 2981a28
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20CSM%20Performance%20Oracle%20Security%20Audit%20Report%2001-26.pdf
+01-2026 MixBytes Lido DeFi Wrapper Security Audit Report​
+  commits: f35fe13
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20DeFi%20Wrapper%20Security%20Audit%20Report%2001-2026.pdf
+01-2026 Ackee Blockchain Vault Wrapper Report​
+  commits: f35fe13
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Vault%20Wrapper%20Report%2001-2026.pdf
+12-2025 Certora Lido V3 Security Audit​
+  commits: 33f2f59
+  https://github.com/lidofinance/audits/blob/main/Certora%20Lido%20V3%20Audit%20Report%20-%2012-2025.pdf
+12-2025 Certora Lido V3 Formal Verification​
+  commits: b983714
+  https://github.com/lidofinance/audits/blob/main/Certora%20Lido%20V3%20Formal%20Verification%20Report%20-%2012-2025.pdf
+12-2025 Certora Lido V3 Oracle Off-chain Security Assessment​
+  commits: 39a1c5b
+  https://github.com/lidofinance/audits/blob/main/Certora%20Lido%20V3%20Oracle%20V7%20Audit%20Report%20-%2012-2025.pdf
+12-2025 MixBytes Lido V3 Security Audit​
+  commits: 33f2f59
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20V3%20Security%20Audit%20Report%20-%2012-2025.pdf
+12-2025 MixBytes Lido V3 Easy Track Security Audit​
+  commits: aa2f545
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20V3%20Easy%20Track%20Security%20Audit%20Report%20-%2012-2025.pdf
+12-2025 Consensys Diligence Lido V3 Security Audit​
+  commits: 33f2f59
+  https://github.com/lidofinance/audits/blob/main/Consensys%20Diligence%20Lido%20V3%20Security%20Audit%20-%2011-2025.pdf
+12-2025 Ackee Blockchain Stonks 2.0 Audit​
+  commits: 10a2499, 4c6d195
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Stonks%202%20Audit%20Report%2012-25.pdf
+12-2025 MixBytes Lido LDO Revesting Security Audit Report​
+  commits: 6d7e4cb
+  https://github.com/lidofinance/audits/blob/main/Lido%20LDO%20Revesting%20Security%20Audit%20Report%20-%2012-2025.pdf
+12-2025 Composable Security Lido Oracle v7 Security Audit​
+  commits: 39a1c5b
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20V3%20Oracle%20V7%20Audit%20Report%20-%2012-2025.pdf
+09-2025 MixBytes Lido Triggerable Withdrawals Easy Track Security Audit​
+  commits: a4bbe78
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Easy%20Track%20Security%20Audit%20Report%2009-25.pdf
+09-2025 MixBytes WstETH Staker Security Audit​
+  commits: 97e0f16
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20WstETH%20Staker%20Security%20Audit%20Report%2009-2025.pdf
+09-2025 Ackee Blockchain Lido Triggerable Withdrawals Security Audit​
+  commits: acf3188
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Lido%20Triggerable%20Withdrawals%20Audit%20Report%2009-25.pdf
+09-2025 Composable Security Lido Oracle v6 Security Audit​
+  commits: ec19c76
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V6%20Audit%20Report.pdf
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V6_0_2%20Audit%20Report.pdf
+09-2025 MixBytes Easy Track CSM v2 Security Audit​
+  commits: 12cd20d
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Easy%20Track%20CSM%20v2%20Security%20Audit%20Report%2009-2025.pdf
+09-2025 Ackee Blockchain CSM v2 Security Audit​
+  commits: 0e4b562
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Community%20Staking%20Module%20v2%20Audit%20Report%2009-2025.pdf
+09-2025 Statemind Triggerable Withdrawals and CSM v2 Audit​
+  commits: 0e4b562
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Triggerable%20Withdrawals%20and%20CSM%20v2%20Audit%20Report%2009-2025.pdf
+08-2025 Certora Dual Governance v.1.0.1 Hotfix Review​
+  commits: 0d31f5b
+  https://github.com/lidofinance/audits/blob/main/Certora%20Dual%20Governance%20v1.0.1%20Hotfix%20Review%20Report%2008-2025.pdf
+08-2025 Statemind Dual Governance Escrow Fix Review and Deployment Validation​
+  commits: 8c77d57
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Dual%20Governance%20Escrow%20Fix%20Review%20Report%2008-2025.pdf
+08-2025 Composable Security Off-chain Audit of Lido Oracle v5.4.1​
+  commits: f17f089
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V5_4_1%2008-25.pdf
+08-2025 Code4rena Audit of Lido Community Staking Module​
+  commits: d63d123
+  https://github.com/lidofinance/audits/blob/main/Code4rena%20CSM%20V2%20Audit%20Report%2008-2025.pdf
+07-2025 MixBytes On-chain Audit of Community Staking Module (LIP-23, LIP-25, LIP-26, LIP-27)​
+  commits: d29a0bf
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20CSM%20Security%20Audit%20Report%2007-2025.pdf
+07-2025 Nethermind Lido Accounting Zk Oracle Security Review​
+  commits: 06bb68a
+  https://github.com/lidofinance/audits/blob/main/zk/Nethermind_LIDO_ACCOUNTING_ZK_ORACLE_FINAL.pdf
+06-2025 Statemind Dual Governance Deployment and Voting Script Review​
+  commits: 7480c3c
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Dual%20Governance%20Deployment%20and%20Voting%20Script%20Review%20Report%2006-2025.pdf
+06-2025 Composable Security Lido Oracle v5.2 Security Consultation​
+  commits: 701306d
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20V5_2%2006-25.pdf
+05-2025 MixBytes Lido RMC EasyTrack Security Audit​
+  commits: 96606b6
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20RMC%20EasyTrack%20Security%20Audit%20Report%2005-2025.pdf
+04-2025 MixBytes Off-chain Audit of Lido Oracle v5​
+  commits: 41f3f96
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Oracle%20v5%2004-25.pdf
+04-2025 Composable Security Off-chain Audit of Lido Oracle v5​
+  commits: 41f3f96
+  https://github.com/lidofinance/audits/blob/main/Composable%20Security%20Lido%20Oracle%20v5%2004-25.pdf
+04-2025 Ackee Blockchain Audit of Community Staking Module (LIP-26, LIP-27)​
+  commits: 3469910
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Lido%20Community%20Staking%20Module%20Report%2004-25.pdf
+03-2025 Statemind GateSeal Deployment Validation Note​
+  commits: 7e9704d
+  https://github.com/lidofinance/audits/blob/main/Statemind%20GateSeal%20Deployment%20Validation%2003-2025.pdf
+02-2025 Certora Dual Governance Audit​
+  commits: 3e0f1ae
+  https://github.com/lidofinance/audits/blob/main/Certora%20Dual%20Governance%20Audit%20Report%2002-2025.pdf
+02-2025 OpenZeppelin Dual Governance Re-Audit​
+  commits: 3e0f1ae
+  https://github.com/lidofinance/audits/blob/main/OpenZeppelin%20Dual%20Governance%20Re-Audit%20Report%2002-2025.pdf
+02-2025 Runtime Verification Dual Governance Formal Verification​
+  commits: 3e0f1ae
+  https://github.com/lidofinance/audits/blob/main/Runtime%20Verification%20Dual%20Governance%20Formal%20Verification%20Report%2002-2025.pdf
+11-2024 OpenZeppelin Dual Governance Audit​
+  commits: 8296824
+  https://github.com/lidofinance/audits/blob/main/OpenZeppelin%20Dual%20Governance%20Audit%20Report%2011-2024.pdf
+10-2024 Ackee Blockchain Audit of Staking Router v2 (LIP-25)​
+  commits: 1ffbb7e
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Lido%20Staking%20Router%20v2%20Report%2010-24.pdf
+10-2024 Ackee Blockchain Audit of Community Staking Module (LIP-26)​
+  commits: 347496d
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Lido%20Community%20Staking%20Module%20Report%2010-24.pdf
+10-2024 MixBytes On-chain Audit of Community Staking Module (LIP-23, LIP-25, LIP-26)​
+  commits: 9c7d014
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20CSM%20Security%20Audit%20Report%2010-24.pdf
+10-2024 MixBytes Off-chain Audit of Lido Oracle v4​
+  commits: e363fe4
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Oracle%20Security%20Audit%20Report%2010-24.pdf
+10-2024 Statemind Dual Governance Audit​
+  commits: 3e0f1ae
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Dual%20Governance%20Audit%20Report%2010-2024.pdf
+09-2024 Certora Dual Governance Draft Audit​
+  commits: 071f033
+  https://github.com/lidofinance/audits/blob/main/Certora%20Dual%20Governance%20Draft%20Audit%20Report%2009-2024.pdf
+07-2024 Ackee Blockchain Audit of the Simple Delegation​
+  commits: 50d9802
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Lido%20Simple%20Delegation%20audit%20report%2007-24.pdf
+07-2024 Statemind Audit of the Simple Delegation​
+  commits: 50d9802
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20Simple%20Delegation%20audit%20report%2007-24.pdf
+07-2024 MixBytes Sanity Checker Security Audit (LIP-23)​
+  commits: f6deb4b
+  https://github.com/lidofinance/audits/blob/main/Lido%20Sanity%20Checker%20Security%20Audit%20Report.pdf
+06-2024 ChainSecurity Code Assessment of the LIP-23: Rebase Check Smart Contracts​
+  commits: efeff81
+  https://github.com/lidofinance/audits/blob/main/ChainSecurity%20Code%20Assessment%20of%20LIP-23%20Negative%20Rebase%20Checks%20Smart%20Contracts%2006-24.pdf
+04-2024 Statemind GateSeal Deployment Validation Note​
+  commits: 7e9704d
+  https://github.com/lidofinance/audits/blob/main/Statemind%20GateSeal%20Deployment%20Validation%2004-2024.pdf
+03-2024 Ackee Blockchain Lido Stonks Audit​
+  commits: 40af0bb
+  https://github.com/lidofinance/audits/blob/main/Ackee%20Blockchain%20Lido%20Stonks%20Audit%20Report%2003-24.pdf
+01-2024 Statemind Lido Simple DVT Easy Track Factories Audit​
+  commits: bccc999
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20Simple%20DVT%20Easy%20Track%20Factories%20Audit%20Report%2001-24.pdf
+12-2023 Pessimistic Lido Stonks Audit​
+  commits: ad6a9e8
+  https://github.com/lidofinance/audits/blob/main/Pessimistic%20Lido%20Stonks%20Audit%20Report%2012-23.pdf
+10-2023 Statemind Lido roles analysis​
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20roles%20analysis%2010-2023.pdf
+10-2023 Oxorio Lido Easy Track Smart Contracts Security Audit (Easy Track Factories for Stablecoins)​
+  commits: 425f4a2
+  https://github.com/lidofinance/audits/blob/main/Oxorio%20Lido%20Easy%20Track%20Smart%20Contracts%20Security%20Audit%20Report%2010-2023.pdf
+05-2023 Statemind Lido V2 Upgrade Template Audit​
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20V2%20Upgrade%20Template%20Audit%20Report%2005-2023.pdf
+05-2023 Statemind Lido V2 Deployment Validation Note​
+  commits: e45c4d6
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20V2%20Deployment%20Validation%2005-2023.pdf
+05-2023 Hexens Lido V2 Oracle Security Review​
+  commits: 4467895
+  https://github.com/lidofinance/audits/blob/main/Hexens%20Lido%20V2%20Oracle%20Security%20Review%20Report%2005-23.pdf
+05-2023 Oxorio Lido V2 On-chain Audit​
+  commits: e45c4d6
+  https://github.com/lidofinance/audits/blob/main/Oxorio%20Lido%20V2%20On-chain%20Audit%20Report%2006-23.pdf
+05-2023 Oxorio Lido V2 Off-chain Audit​
+  commits: 4467895
+  https://github.com/lidofinance/audits/blob/main/Oxorio%20Lido%20V2%20Off-chain%20Audit%20Report%2006-23.pdf
+04-2023 Hexens Lido V2 Smart Contract Audit​
+  commits: e45c4d6
+  https://github.com/lidofinance/audits/blob/main/Hexens%20Lido%20V2%20Smart%20Contract%20Audit%20Report%2004-23.pdf
+04-2023 MixBytes Camp Lido V2 Contest​
+  commits: e575177
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Camp%20Lido%20V2%20Contest%20Report%2004-23.pdf
+04-2023 Statemind GateSeals Audit​
+  commits: 7e9704d
+  https://github.com/lidofinance/audits/blob/main/Statemind%20GateSeals%20Audit%20Report%2004-2023.pdf
+04-2023 Certora Lido V2 Audit​
+  commits: e45c4d6
+  https://github.com/lidofinance/audits/blob/main/Certora%20Lido%20V2%20Audit%20Report%2004-23.pdf
+04-2023 Statemind Lido V2 Audit​
+  commits: e45c4d6
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Lido%20V2%20Audit%20Report%2004-23.pdf
+03-2023 Sigma Prime dc4bc Security Audit​
+  commits: 3f2e02a
+  https://github.com/lidofinance/audits/blob/main/Sigma%20Prime%20-%20Lido%20-%20dc4bc%20Security%20Assessment%20Report%20-%20v2.2%2003-2023.pdf
+02-2023 ChainSecurity Lido Staking Router Audit Report​
+  commits: d820fdd
+  https://github.com/lidofinance/audits/blob/main/ChainSecurity%20Lido%20Staking%20Router%20audit%20report%2002-23.pdf
+01-2023 Statemind TRP Vesting Escrow Audit Report​
+  commits: 69dd13a
+  https://github.com/lidofinance/audits/blob/main/Statemind%20TRP%20Vesting%20Escrow%20Audit%20Report%2001-2023.pdf
+09-2022 Statemind MEV-Boost relay allowlist Security Audit Report​
+  commits: 912f414
+  https://github.com/lidofinance/audits/blob/main/Statemind%20MEV-Boost%20relay%20allowlist%20Security%20Audit%20Report%2009-2022.pdf
+09-2022 Statemind Reserve Fund Audit Report​
+  commits: 625d384
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Reserve%20Fund%20Audit%20Report%2009-2022.pdf
+09-2022 Statemind Easy Track Payment Processor with limits​
+  commits: cf5e788
+  https://github.com/lidofinance/audits/blob/main/Statemind%20Easy%20Track%20Payment%20Processor%20with%20limits%2009-2022.pdf
+08-2022 ChainSecurity Code Assessment of the Lido Smart Contracts Audit Report​
+  commits: 08436ce
+  https://github.com/lidofinance/audits/blob/main/ChainSecurity%20Code%20Assessment%20of%20the%20Lido%20Smart%20Contracts%20Report%2008-22.pdf
+08-2022 MixBytes Lido Protocol Security Auditor's Note On The Deployed Code Compliance​
+  commits: 08436ce
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Note%20on%20Deployed%20Code%20Compliance%2008-22.pdf
+06-2022 MixBytes Lido Two-Phase Voting Security Audit Report​
+  commits: 4f7646f
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido%20Two-Phase%20Voting%20Security%20Audit%20Report%2006-2022.pdf
+05-2022 Oxorio Jumpgate Smart Contracts Security Audit Report​
+  commits: 0802ae1
+  https://github.com/lidofinance/audits/blob/main/Oxorio%20Jumpgate%20Smart%20Contracts%20Security%20Audit%20Report%2005-2022.pdf
+05-2022 MixBytes Lido Protocol Security Audit Report​
+  commits: 08436ce
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Lido_Protocol_Security_Audit_Report%2005-2022.pdf
+02-2022 MixBytes AAVE stETH integration Security Audit Report​
+  commits: 2a42cb5
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20AAVE%20stETH%20integration%20Security%20Audit%20Report%2002-22.pdf
+02-2022 MixBytes In-protocol Coverage Security Audit Report​
+  commits: 3d6a3f5
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20In-protocol%20Coverage%20Security%20Audit%20Report%2002-2022.pdf
+02-2022 MixBytes Deposit Security Module Security Audit Report​
+  commits: 816bf1d
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Deposit%20Security%20Module%20Security%20Audit%20Report%2002-2022.pdf
+01-2022 MixBytes bETH Vault Security Audit Report​
+  commits: 9dd1e34
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20bETH%20Vault%20Security%20Audit%20Report%2001-2022.pdf
+10-2021 MixBytes Aragon Voting Security Audit​
+  commits: 8c46da8
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Aragon%20Voting%20Security%20Audit%20Report%2010-2021.pdf
+10-2021 Sigma Prime Easy Track Smart Contract Security Review​
+  commits: d7c0b24
+  https://github.com/lidofinance/audits/blob/main/Sigma%20Prime%20-%20Lido%20Easy%20Track%20Smart%20Contract%20Security%20Review%20Report%20v2.0%2010-2021.pdf
+09-2021 MixBytes wstETH Security Audit​
+  commits: ea6fa22
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20wstETH%20Security%20Audit%20Report%2009-2021.pdf
+09-2021 MixBytes Easy Track Security Audit​
+  commits: 7acdfe0
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Easy%20Track%20Security%20Audit%20Report%2009-2021.pdf
+09-2021 MixBytes 1inch Rewards Manager Security Audit​
+  commits: c2cd966
+  https://github.com/lidofinance/audits/blob/main/MixBytes%201inch%20Rewards%20Manager%20Security%20Audit%20Report%2009-21.pdf
+08-2021 MixBytes bETH Vault Security Audit​
+  commits: 2fed0a0
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20bETH%20Vault%20Security%20Audit%20Report%2008-2021.pdf
+07-2021 MixBytes bETH Vault Security Audit​
+  commits: c24beb0
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20bETH%20Vault%20Security%20Audit%20Report%2007-2021.pdf
+06-2021 MixBytes stETH Price Feed Security Audit​
+  commits: 4a5db9a
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20stETH%20Price%20Feed%20Security%20Audit%20Report%2006-2021.pdf
+05-2021 MixBytes Audit: stETH price oracle​
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20stETH%20price%20oracle%20Security%20Audit%20Report%2005-2021.pdf
+05-2021 MixBytes Audit: Withdrawals Manager Proxy and Stub​
+  commits: 214d477
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20Withdrawals%20Manager%20Stub%20Security%20Audit%20Report%2005-2021.pdf
+04-2021 MixBytes Audit: ETH2 Oracle​
+  commits: bea1be9
+  https://github.com/lidofinance/audits/blob/main/MixBytes%20ETH2%20Oracle%20Security%20Audit%20Report%2004-2021.pdf
+12-2020 Sigma Prime Security Assessment​
+  commits: ad4b2f6
+  https://github.com/lidofinance/audits/blob/main/Sigma%20Prime%20-%20Lido%20Finance%20Security%20Assessment%20Report%20v2.1.pdf
+12-2020 Quantstamp Audit​
+  commits: ad4b2f6
+  https://github.com/lidofinance/audits/blob/main/QSP%20Lido%20Report%2012-2020.pdf
+Lido Multichain audit reports (22 reports)​
+09-2026 MixBytes Lido L2 Direct Staking Security Audit​
+  commits: 3d1d484
+  https://github.com/lidofinance/audits/blob/main/L2/Direct-Staking-2026-09-MixBytes-Security-Audit-Report.pdf
+08-2026 MixBytes Chainlink CCIP Linea Adapter Security Audit​
+  commits: 34344f5
+  https://github.com/lidofinance/audits/blob/main/L2/Direct-Staking-Linea-Adapter-2026-08-MixBytes-Security-Audit-Report.pdf
+03-2026 Cantina zkSync Lido Bridge PR-85 Fix Review​
+  commits: b5bbb12
+  https://github.com/lidofinance/audits/blob/main/L2/zkSync-2023-10-Cantina-Audit-Report.pdf
+  https://github.com/lidofinance/audits/blob/main/L2/zkSync-2026-03-05-Cantina-PR-85-fix-report.pdf
+04-2025 MixBytes wstETH on Lisk Verification​
+  commits: a569a49
+  https://github.com/lidofinance/audits/blob/main/L2/wstETH-on-Lisk-2025-04-MixBytes-deployment-verification.pdf
+02-2025 MixBytes stETH on Unichain Verification​
+  commits: 8f19e11
+  https://github.com/lidofinance/audits/blob/main/L2/stETH-on-Unichain-2025-02-MixBytes-deployment-verification.pdf
+02-2025 Trail of Bits Chainlink Custom Senders and Receivers Security Review​
+  commits: 8e08c07
+  https://github.com/lidofinance/audits/blob/main/L2/Direct-Staking-2025-02-Trail-of-Bits-Chainlink-CSR-Security-Review.pdf
+  https://github.com/trailofbits/publications/blob/master/reviews/2025-02-chainlink-customsendersreceivers-securityreview.pdf
+01-2025 MixBytes stETH on Soneium Verification​
+  commits: 8f19e11
+  https://github.com/lidofinance/audits/blob/main/L2/stETH-on-Soneium-2025-01-MixBytes-deployment-verification.pdf
+11-2024 Nethermind Security wstETH on Starknet Deployment Verification​
+  https://github.com/lidofinance/audits/blob/main/L2/Starknet-2024-11-14-deployment-verification.pdf
+10-2024 Quantstamp wstETH on Zircuit Verification​
+  commits: d8b68db
+  https://github.com/lidofinance/audits/blob/main/L2/Zircuit_2024-10-02-Quantstamp-wstETH-deployment-verification.pdf
+08-2024 Oxorio wstETH on BNB Verification​
+  commits: 0d37b0f
+  https://github.com/lidofinance/audits/blob/main/bsc/Lido-wstETH-on-BNB-Deployment-Verification-Report-remediated.pdf
+  https://github.com/lidofinance/audits/blob/main/bsc/Lido-wstETH-on-BNB-Deployment-Verification-Report.pdf
+07-2024 Cantina wstETH on Mode Verification​
+  commits: 3c36d93
+  https://github.com/lidofinance/audits/blob/main/L2/Mode-2024-07-18-Cantina-wstETH-deployment-verification.pdf
+07-2024 MixBytes Lido a.DI Audit​
+  commits: 41c8197
+  https://github.com/lidofinance/audits/blob/main/bsc/MixBytes%20Lido%20a.DI%20Security%20Audit%20Report%2007-2024.pdf
+06-2024 Ackee Blockchain stETH on Optimism Audit​
+  commits: 8f19e11
+  https://github.com/lidofinance/audits/blob/main/L2/stETH-on-Optimism-2024-06-Ackee-Blockchain-Audit-report.pdf
+06-2024 MixBytes stETH on Optimism Audit​
+  commits: a31049a
+  https://github.com/lidofinance/audits/blob/main/L2/stETH-on-Optimism-2024-06-MixBytes-Audit-Report.pdf
+01-2024 Zellic Scroll Lido Gateway Audit​
+  commits: 69224eb
+  https://github.com/lidofinance/audits/blob/main/L2/Scroll-2024-01-Lido-Gateway-Zellic-Audit-Report.pdf
+12-2023 Diligence Linea Custom Bridged Token Audit​
+  commits: 3cf8552
+  https://github.com/lidofinance/audits/blob/main/L2/Lidea-2023-12-Diligence-Custom-Bridged-Token-Audit-Report.pdf
+12-2023 OpenZeppelin Linea Bridge Audit​
+  commits: f08c190
+  https://github.com/lidofinance/audits/blob/main/L2/Linea-2023-12-OpenZeppelin-Bridge-Audit-Report.pdf
+10-2023 Cantina zkSync Lido Bridge Audit​
+  commits: fa6a77e
+  https://github.com/lidofinance/audits/blob/main/L2/zkSync-2023-10-Cantina-Audit-Report.pdf
+10-2023 Diligence Linea Cross‐Chain Governance Executor Audit​
+  commits: 315308a
+  https://github.com/lidofinance/audits/blob/main/L2/Linea-2023-10-Diligence-Cross-Chain-Governance-Executor-Audit-Report.pdf
+09-2023 Verilog Mantle L2 ERC20 Token Bridge Audit​
+  commits: cdd513c
+  https://github.com/lidofinance/audits/blob/main/L2/Mantle-2023-09-Verilog-L2-ERC20-Token-Bridge-Audit-Report.pdf
+08-2022 Oxorio Governance Crosschain Bridges Smart Contracts Security Audit​
+  commits: 8fa25b0
+  https://github.com/lidofinance/audits/blob/main/L2/Governance-Crosschain-Bridges-2022-08-Oxorio-Audit%20Report.pdf
+07-2022 Oxorio Lido L2 Smart Contracts Security Audit​
+  commits: 082e7eb
+  https://github.com/lidofinance/audits/blob/main/L2/Lido-L2-2022-07-Oxorio-Smart-Contracts-Security-Audit-Report.pdf
+Lido Lend (4 reports)​
+11-2026 MixBytes Lido Lend Guardian Daemon SDK Security Audit​
+  commits: b566e01
+  https://github.com/lidofinance/audits/blob/main/lend/2026-11-9-mixbytes-lido-lend-guardian-daemon-sdk.pdf
+11-2026 Cyfrin Lido Lend Deployment Verification​
+  commits: 9c0ba34
+  https://github.com/lidofinance/audits/blob/main/lend/2026-11-16-cyfrin-lido-lend-deployment-verification.pdf
+11-2026 MixBytes Lido Lend Easy Track Factories Security Audit​
+  commits: 4caa911
+  https://github.com/lidofinance/audits/blob/main/lend/2026-11-10-mixbytes-lido-lend-easy-track-factories-audit-report.pdf
+10-2026 Cyfrin Lido Lend Security Audit​
+  commits: 23416c4, 4d55f1d, 97af4c3
+  https://github.com/lidofinance/audits/blob/main/lend/2026-10-26_Cyfrin_Lido-Lend.pdf
+Lido on Polygon PoS (2 reports)​
+08-2022 Oxorio Lido on Polygon V2​
+  commits: 6b18e23
+  https://github.com/lidofinance/audits/blob/main/polygon/Oxorio%20Lido%20on%20Polygon%20V2%2008-2022.pdf
+04-2022 Lido On Polygon Smart Contracts Security Audit for PR#69​
+  commits: 1d8e4696d9a225f9079bcaff1cb8a60c8eff8131
+  #02-2025-certora-dual-governance-audit
+  #03-2026-cantina-zksync-lido-bridge-pr-85-fix-review
+  #03-2026-certora-lido-v3-security-assessment-fix-review
+  #04-2023-certora-lido-v2-audit
+  #06-2026-certora-lido-csm-v3-and-cm-v2-audit
+  #07-2024-cantina-wsteth-on-mode-verification
+  #07-2026-certora-staking-router-v3-audit
+  #08-2025-certora-dual-governance-v101-hotfix-review
+  #08-2025-code4rena-audit-of-lido-community-staking-module
+  #09-2024-certora-dual-governance-draft-audit
+  #10-2023-cantina-zksync-lido-bridge-audit
+  #12-2025-certora-lido-v3-formal-verification
+  #12-2025-certora-lido-v3-oracle-off-chain-security-assessment
+  #12-2025-certora-lido-v3-security-audit
+  https://github.com/lidofinance/audits/blob/main/polygon/Oxorio%20Lido%20on%20Polygon%20pr69%20report%2004-2022.pdf
