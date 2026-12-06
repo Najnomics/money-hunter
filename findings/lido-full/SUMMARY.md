@@ -4,12 +4,12 @@ Read-only research on the Immunefi **Lido** bug bounty (smart-contract assets). 
 Method: the 8-method structural template ([TEMPLATE.md](TEMPLATE.md)); rules and impact classes in
 [SCOPE.md](SCOPE.md). This file is updated as families report; the date of each line is its commit.
 
-## Status at a glance (2026-12-06, last update 14:50 local)
+## Status at a glance (2026-12-06, last update 14:56 local)
 
 | Family | Contracts (deployed mainnet) | State | Result |
 |---|---|---|---|
-| **core** (my part) | Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, ELRewardsVault, DSM, StakingRouter deposit path | pin ✔ · promises ✔ · structure ✔ · 21 fork tests ✔ · reality measured ✔ · **audit tables missing** | **0 Critical · 0 High** — 18 leads KILLED with numbers, 2 UNTESTABLE ([core/METHOD.md](core/METHOD.md)) |
-| core — oracle stack | AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig | pinned ✔; sender gates executed (`test_C20`, 17 entry points fail closed); **logic behind the gates not audited** (helper stopped on an account usage limit) | no verdict |
+| **core** (my part) | Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, ELRewardsVault, DSM, StakingRouter deposit path | pin ✔ · promises ✔ · structure ✔ · 21 fork tests ✔ · reality measured ✔ · audit tables: 2 of 18 reports tabled | **0 Critical · 0 High** — 18 code leads KILLED with numbers, 2 UNTESTABLE; 10 audit-driven leads: 9 closed (6 at byte level), 1 UNTESTABLE ([core/METHOD.md](core/METHOD.md)) |
+| core — oracle stack | AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig | pinned ✔; sender gates executed (`test_C20`, 17 entry points fail closed); helper stopped once on an account usage limit and was resumed; **logic behind the gates not audited yet** | pending |
 | core — v4.1 gateways | TokenRateNotifier, TopUpGateway, ValidatorExitDelayVerifier, TriggerableWithdrawalsGateway | researcher running (folder `core/v41/`) | pending |
 | stvaults | VaultHub, StakingVault, LazyOracle, OperatorGrid, PredepositGuarantee, aave delivery infrastructure | researcher running | pending |
 | modules | Community Staking Module (CSModule and stack) | researcher running | pending |
@@ -42,7 +42,7 @@ DSM quorum 4 · HashConsensus 5 of 9 · 5 staking modules, total fee 9.99 %.
 
 ## Open gaps (stated, not hidden)
 
-1. **Audit tables (step 3 of the template) for the core family are not in the repository yet.** The 18 reports are downloaded and converted; two digests were running. Until they are folded into `core/METHOD.md` §6, every "Fixed" item of the previous audits is an **un-executed re-test lead**.
+1. **Audit tables (step 3 of the template): 2 of 18 core reports are tabled** (`core/METHOD.md` §6: MixBytes V3 12-2025 and the core-relevant rows of Certora V3). The other 16 reports (Certora fix review, MixBytes 03-26, Diligence V3, Ackee TW, Statemind TW+CSM, sanity checker, LIP-23, the V2 reports, ChainSecurity 08-22, the 2022 reports) were with two background digests that had not returned. Every "Fixed" item in those 16 is an **un-executed re-test lead**.
 2. **Oracle-stack logic is not audited** (frame and timing twins, extra-data hash chain, sanity-check limits, single-member power, ExitBus internals).
 3. **SRLib** is not byte-resolved; logic is read from the tag.
 4. **Program scope**: 12 older smart-contract assets and 11 impact items sit on pages of the program page that could not be read (client-rendered). Working scope = 18 repositories + 11 web assets ([SCOPE.md](SCOPE.md)).
