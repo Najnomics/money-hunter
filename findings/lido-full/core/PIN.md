@@ -6,7 +6,8 @@
 |---|---|
 | Source pin | `lidofinance/core` (formerly `lido-dao`), tag **`v4.1.0`** = `1440c830eb1d0916a436468a71cd73bc8b8deffb` |
 | Clone (read-only) | `targets/lido-full/core` at that tag |
-| Canonical build | `npx @yarnpkg/cli-dist@4.9.2 install --frozen-lockfile && hardhat compile` in a private worktree at the tag; 493 files, solc 0.4.24 / 0.6.12 / 0.8.9 / 0.8.25 (native binaries), settings from `hardhat.config.ts` (optimizer 200 runs; 0.8.25 via `viaIR`, `cancun`) |
+| Canonical build | `npx @yarnpkg/cli-dist@4.9.2 install --frozen-lockfile && hardhat compile` in a private worktree at the tag; 493 files, solc 0.4.24 / 0.6.12 / 0.8.9 / 0.8.25 (compiler binaries downloaded by hardhat 2.26.1 on this arm64 machine), settings from `hardhat.config.ts` (optimizer 200 runs; 0.8.25 via `viaIR`, `cancun`) |
+| Cross-build for one contract | SRLib and its 14 imported files, compiled with the native `~/.svm/0.8.25/solc-0.8.25` (`0.8.25+commit.b61c2a91`, `--standard-json`) on the build-info sources and settings of the 0.8.25 job — see the SRLib note |
 | Fork used for the pin | anvil on `https://gateway.tenderly.co/public/mainnet`, **block 26571064** |
 | Address references | docs.lido.fi deployed-contracts page (`reference/deployed-contracts-v4.1.0.txt`) and `deployed-mainnet.json` at the tag |
 
@@ -15,7 +16,7 @@
 | Level | Meaning |
 |---|---|
 | **EXACT** | runtime bytecode byte-for-byte equal to the build at the tag |
-| **IMMUT** | every differing byte is a zero-filled `PUSH` operand in the local build that carries a constructor immutable on-chain (checked: the 32-byte on-chain operands are the known constructor arguments — Lido `0xae7a…`, LidoLocator `0xC1d0…`, DAO Agent `0x3e40…`, deposit contract `0x0000…00219ab5…`, EIP-712 domain separators, name hashes, version strings, frame constants); **left-over differing bytes: 0** for every contract |
+| **IMMUT** | every differing byte is a zero-filled `PUSH` operand in the local build that carries a constructor immutable on-chain (checked: the 32-byte on-chain operands are the known constructor arguments — Lido `0xae7a…`, LidoLocator `0xC1d0…`, DAO Agent `0x3e40…`, deposit contract `0x0000…00219ab5…`, EIP-712 domain separators, name hashes, version strings, frame constants); **left-over differing bytes: 0** for every contract. Link slots of external libraries (the linked address, or the library's own address) count the same way |
 | **IMMUT+META** | as IMMUT, plus the trailing CBOR metadata hash (31–32 bytes) differs; code identical otherwise |
 | **PARTIAL** | not byte-resolved — see note |
 
@@ -28,7 +29,7 @@
 | EIP712StETH | `0x8F73e4C2A6D852bb4ab2A45E6a9CF5715b3228B7` | 942 | IMMUT | 148 (148 imm / 0 meta) | 0.8.9/EIP712StETH.sol |
 | Accounting | `0x3aa937Ac2ab89CDd363EdC6b5A4d4A42dF5bc043` | 8481 | IMMUT | 320 (320 imm / 0 meta) | 0.8.9/Accounting.sol |
 | StakingRouter | `0xDD76927045435C7605cf6f5F978cfb8CABDb5F80` | 21087 | IMMUT | 295 (295 imm / 0 meta) | linked 24 refs to 2 libs |
-| SRLib | `0xc0be9942Fd8f54aB126A5F0Ba649A90049ccad14` | 12461 | **PARTIAL** (see note) | 1,266 | external library; dispatcher identical, CBOR metadata hash identical; middle copy-helper region differs |
+| SRLib | `0xc0be9942Fd8f54aB126A5F0Ba649A90049ccad14` | 12461 | IMMUT (native build) | 40 (40 link / 0 meta) | external library; 2 link slots — own address at byte 19, `MinFirstAllocationStrategy` at byte 8631; the hardhat-job build of this one contract differs (see note) |
 | BeaconChainDepositor | `0xf98AC162eAB766bDB9507c3584c00C535B8F6216` | 3076 | IMMUT | 20 (20 imm / 0 meta) | 0.8.25/lib/BeaconChainDepositor.sol |
 | DepositSecurityModule | `0x39BB5d491e98A44D1bfe8047A737a81E296a63E0` | 8343 | IMMUT | 362 (362 imm / 0 meta) | 0.8.9/DepositSecurityModule.sol |
 | LidoExecutionLayerRewardsVault | `0x388C818CA8B9251b393131C08a736A67ccB19297` | 2019 | IMMUT+META | 151 (120 imm / 31 meta) | 0.8.9/LidoExecutionLayerRewardsVault.sol |
@@ -52,27 +53,24 @@
 | TopUpGateway | `0xb08dBc68C521cD7A4318dc4C807a42bEB20f1106` | 9868 | IMMUT | 37 (37 imm / 0 meta) | 0.8.25/TopUpGateway.sol |
 | MinFirstAllocationStrategy | `0x98F1da239a199574A4F7f371fD8fc0a872022c73` | 1013 | EXACT | 0 (0 imm / 0 meta) | |
 
-Result: **27 of 28** contracts of the family are byte-identical to the tag (3 EXACT, 17 IMMUT, 7 IMMUT+META); 1 external library is PARTIAL (SRLib).
+Result: **28 of 28** contracts of the family are byte-identical to the tag (3 EXACT, 18 IMMUT, 7 IMMUT+META). No contract is left byte-unresolved.
 
-### SRLib — the one PARTIAL
+### SRLib — resolved with the native compiler build
 
 `SRLib` (`0xc0be9942Fd8f54aB126A5F0Ba649A90049ccad14`, external library, called by `DELEGATECALL` from
-StakingRouter at 21 sites) is **12,461** bytes on-chain and **13,727** bytes in the local build.
+StakingRouter at 21 sites) is **12,461** bytes on-chain. Two builds of the same sources and settings
+(CBOR metadata hash `6d54d5f0b2a1f537b34f8410c9c50ad303b6e6b7d5bd75acad40bc9b3128497c`, solc `0.8.25`):
 
-| Measurement | Value |
-|---|---|
-| CBOR metadata hash (IPFS multihash of compiler version + settings + 257 source hashes) | identical: `6d54d5f0b2a1f537b34f8410c9c50ad303b6e6b7d5bd75acad40bc9b3128497c`, solc `0.8.25` |
-| Function dispatcher (selectors → jump targets: `16cfb08d`, `2dedadea`, `3ba5b397`, …) | identical |
-| Common prefix, jump targets masked | 7,745 bytes |
-| Common suffix, jump targets masked | 2,561 bytes |
-| Differing middle (memory-copy helper region: local build has extra size cases such as 160 bytes) | 3,368 bytes local vs. 2,102 on-chain |
+| Build | Runtime size | Compared with the deployed code |
+|---|---|---|
+| hardhat job in the private worktree (first pin attempt, 2026-12-06) | 13,727 | not the deployed code: dispatcher and metadata identical, 1,266 bytes differ in a memory-copy helper region |
+| closure of SRLib (15 files) with the native `~/.svm/0.8.25/solc-0.8.25`, `--standard-json` (2026-12-07) | 12,461 | **equal everywhere except two 20-byte link slots**: bytes 19–38 hold the library's own address on-chain (`0xc0be…ad14`, zeros in the build), bytes 8631–8650 hold `MinFirstAllocationStrategy` (`0x98F1…2c73`; the offset solc reports for the link reference). 76 differing hex characters, all inside those two words |
 
-The deployed library and the tag come from the same compiler version, settings and sources (metadata
-hash), but were not produced by the same compiler run as the local build; the cause was not
-established (see harness errors). Consequence for this audit: SRLib logic is read from the tag's
-`contracts/0.8.25/sr/SRLib.sol`; the differing region has **not** been mapped to source, so a
-finding that depends on code in that middle region cannot be claimed as verified against the
-deployed bytes.
+Conclusion: the deployed SRLib is the tag's source compiled by solc 0.8.25; level IMMUT (link slots). The
+hardhat build of this one contract is not the deployed code although sources and settings are the same,
+so the cause is the compiler binary, most likely the WASM build hardhat uses on this platform (not
+isolated further: hardhat's cache holds no native compiler, and a WASM re-compile was not completed).
+The other 27 contracts are identical to the deployed code under the hardhat build.
 
 ## Proxies → implementation (read on the fork)
 
