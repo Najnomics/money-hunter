@@ -282,7 +282,35 @@ reports' own words.
 | R-9 | 02 M-06 | smoothing with internal values | `Accounting` passes `_pre.totalShares - _pre.externalShares` and `_pre.totalPooledEther - _pre.externalEther` (`Accounting.sol:205–206`); IMMUT byte match | KILLED (byte-level) |
 | R-10 | 02 L-10 (Ack) | share rate below 1 | live internal share rate 1.251102 ETH per share | KILLED by measurement (not reachable) |
 
-Reports 00, 01, 04–17 (Certora fix review, MixBytes 03-26, Diligence V3, Ackee TW, Statemind TW+CSM, sanity checker, LIP-23, the V2 reports, ChainSecurity 08-22, the 2022 reports): **not tabled yet** — every "Fixed" item in them is an open re-test lead.
+### Reports 09–17 — tabled 2026-12-07, re-tests executed (`tests/Retest.t.sol`, RUN 3: 10 of 10 pass)
+
+A researcher tabled the nine reports in [audits-partB.md](audits-partB.md): 274 rows, 139 fix re-test leads
+(LEAD-B1…B139) and 50 new-consequence leads (LEAD-B140…B189). Every row below was run against the deployed
+bytecode at fork block 26571064. The prank of the AccountingOracle in R1 and R8 models the documented daily
+report; it is not part of any exploit step.
+
+| Test | Report items (leads) | What was executed | Number |
+|---|---|---|---|
+| R1 | 11 LID-1 (B7), 13 Cr-01 / M-04 (B31, B172), 11 LID-17 / 14 H-01 (B8, B46), 11 LID-20 / LID-13 (B10, B13, B55), 11 LID-12 (B14), 11 LID-9 (B16) | two full oracle reports through `Accounting.handleOracleReport`: report 1 with +0.01 % CL rewards, report 2 finalizing the whole queue (437 requests) after a 77,172.69 ETH stake; alice requested at rate 1.251102, bob at 1.251647 | report 1: 964.94 ETH CL rewards + 3,183.33 ETH withdrawal vault + 531.83 ETH EL rewards collected, 373.91 shares minted as fees, 512 ETH of deposits moved from the counter into the CL balance, rate 1.251102152 → 1.251647278 (+0.0436 %), buffer counter = balance. Report 2: 91,334.35 ETH locked, 73,013.15 shares to burn and 73,013.15 allowed (0 postponed), 0 fees. Payouts: alice 1,000,000,000,000,000,000 wei, bob 999,999,999,999,999,999 wei for 1 stETH each — each at its own entry rate, no cross-subsidy |
+| R2 | 13 Cr-02 (B32), 11 LID-20 (B10) | `smoothenTokenRebase` on the deployed sanity checker: a withdrawal is neutral for the limiter | 40,000 ETH, 2 % and 10 % of TVL withdrawn: shares allowed to burn = shares requested, exactly (31,971.81 / 154,536.14 / 772,680.71); max positive rebase 0.075 % |
+| R3 | 11 LID-20 / LID-22 (B10, B18) | rewards at the cap together with a 2 % finalization | EL rewards offered 96,670.25 ETH, allowed 7,250.27 ETH (0.075 % of TVL); 154,420.33 of 154,536.14 shares burn now, 115.81 (0.075 % of the burn) are postponed to a later report |
+| R4 | 11 LID-17 / 14 H-01 (B8, B46) | `checkWithdrawalQueueOracleReport` against the real queue | control (last finalized id) passes; a request made in the same block makes it revert — the timestamp margin holds |
+| R5 | 11 LID-2 (B9) | forced ETH to the StakingRouter | it lands there (1.000577 ETH incl. gas leftovers); `receive()` reverts `DirectETHTransfer` and the contract has no sweep, so the sender's ETH stays; Lido's balance is untouched. Lido v4 has no `deposit()` and no unaccounted-ether assertion (`Lido.sol` at the tag: one `assert`, and `withdrawDepositableEther` spends against the depositable counter) |
+| R6 | 14 H-04 (B49), library level | `MinFirstAllocationStrategy.allocate` with one module at capacity | buckets [100, 50, 100], capacities [100, 200, 200], 150 to allocate → [100, 150, 150]. The router-level fix (commit 843a14) is in the IMMUT-matched StakingRouter; a router-level dynamic test is UNTESTABLE (needs a module paused by governance) |
+| R7 | 13 L-01 / 14 H-05 (B41, B50), 14 INFO-03 (B63) | NFT transfer to self; claim with mismatched arrays | both revert; `balanceOf` unchanged |
+| R8 | 11 LID-9 / 14 H-02 (B16, B47) | claim after a request finalized by a report | `balanceOf` 1 → 0 after the claim |
+| R9 | 14 INFO-02 (B62) | what a plain account can move out of the Burner | any ERC20 other than stETH → treasury (by design); stETH through `recoverERC20` reverts `StETHRecoveryWrongFunc`; the Burner holds 0 shares at the fork block (0 requested, 0 excess) |
+| R10 | 10 2.3.3 (B149), 12 L-4 (B26) | every address the LidoLocator hands out | 24 of 24 have code |
+
+Not executable by the rules of this campaign, closed by the pin (the tag's source is the deployed code and the
+fix commits predate the tag): 14 CRITICAL-01, 14 H-03, 14 H-06, 13 H-04, 13 H-05 — each needs a malicious or
+broken staking module, a node operator's reward address, or the oracle's batch data. Outside the Critical/High
+impact classes or needing a role holder: 12 H-1 (pause-intent replay, B164), 13 H-01 (B167), 13 H-03 (B169),
+14 H-07 / H-08, 14 CRITICAL-02 (a module is a trusted actor). Module-side leads (NOR / CSM: B12, B34–B40,
+B56–B60 and the 13 H-02 key-uniqueness item) belong to the staking-modules family.
+
+Reports 00–08 ([audits-partA.md](audits-partA.md)) are being tabled by a second researcher; their re-test leads
+stay open until executed here.
 
 ## 7. Leads register (my part: Lido, stETH / WstETH, WithdrawalQueue, Burner, vaults, DSM, SR deposit path)
 
@@ -340,7 +368,7 @@ lost, finalization is only slow.
 ## 9. Harness errors and false readings (all kept)
 
 1. Library-link comparison: the solc placeholder is `__$<34 hex>$__` (40 characters); two wrong regexes produced "non-hexadecimal" errors before the right one.
-2. SRLib pin attempts that failed: whole-job compile with solcjs crashed (`memory access out of bounds`), whole-job native compile timed out at 280 s, closure-only compile failed on remapped imports. SRLib stays PARTIAL.
+2. SRLib pin attempts that failed on 2026-12-06: whole-job compile with solcjs crashed (`memory access out of bounds`), whole-job native compile timed out at 280 s, closure-only compile failed on remapped imports. Resolved on 2026-12-07: the closure (15 files) compiled with the native solc 0.8.25 equals the deployed code outside two link slots ([PIN.md](PIN.md)).
 3. First smoke test used v2 signatures (`getBeaconStat` returns three values, Lido has no `isPaused`, `processedData` is not the getter) → replaced by `tests/Measure.t.sol`.
 4. `log_named_*` cheatcodes are not `view`; a literal address had the wrong checksum; `after` is a reserved word; stack-too-deep in `Measure.t.sol` → harness compiled with `via_ir`.
 5. The v4 WithdrawalQueue has no `calculateFinalizationBasis` (v2 API) → `prefinalize` and `getWithdrawalStatus` used instead.
@@ -354,7 +382,13 @@ lost, finalization is only slow.
 13. The first version of the hedged round trip expected `1 ether − 1` payouts; the real number is `1 ether − 4` (five floor roundings on stake → wrap → unwrap → request).
 14. The helper that owned the oracle stack (AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig) stopped on an account usage limit right after starting its fork node. I then read the sender gates and frame/consensus code of HashConsensus and AccountingOracle (member-only submission; data must hash to the consensus report; extra data behind a hash chain) and executed the access test `test_C20`. The remaining oracle logic — timing twins across frames, extra-data parsing, every limit of the sanity checker, ExitBus internals — is **not** audited in this campaign yet.
 15. `test_C20` first passed the AccountingOracle report struct to the ExitBus oracle (different layout): the call reverted without data at ABI decoding, not at the gate; fixed with the ExitBus struct so that the exact gate error is asserted.
+16. v4 API differences met while writing `Retest.t.sol`: `submit(address _referral)` — plain `submit()` falls into Lido's fallback and reverts `NON_EMPTY_DATA`; `requestWithdrawals(uint256[], address)` — there is no singular form; the user must `approve` the queue first (`ALLOWANCE_EXCEEDED`); `getWithdrawalStatus` returns six fields; the queue has no `lastReportTimestamp()` (the previous report time is `AccountingOracle.getProcessingState().reportProcessingStartedTime`); a claim needs a checkpoint hint from `findCheckpointHints`.
+17. A hand-built report must carry the ETH deposited since the last report inside the CL balance; the first run left out 512 ETH and the protocol read the gap as a CL loss (fees minted on 4,170 ETH instead of 4,680 ETH of rewards; pooled ether 509.8 ETH short).
+18. `simulateOracleReport` counts every deposit since the last report as principal, `handleOracleReport` only the deposits made before the reference slot; the two were equal here (512 ETH), but a hand-built report needs one CL-balance variant per call to stay exact.
+19. Total pooled ether rises after a reward report by more than the rewards collected (+2.46 ETH here): external ether — the backing of the stETH held by vaults — is revalued at the new share rate. Not an inconsistency.
+20. `getLockedEtherAmount()` includes the ETH locked before the test (24,564.66 ETH at the fork block); the first assertion compared it with the newly locked amount alone.
+21. `MinFirstAllocationStrategy.allocate` raises the smallest bucket step by step and tops up one module per step when several tie: [100, 50, 100] plus 150 gives [100, 150, 150], not the [100, 125, 125] I had predicted.
 
 ## Result line (my part of the core family)
 
-**0 Critical, 0 High** over 20 executed leads (18 KILLED with numbers, 0 REAL, 2 UNTESTABLE) on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20), re-test lead R-6 and the 14 reports not tabled yet in §6, the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher), SRLib's un-resolved code region, and every audit-driven re-test lead until §6 is filled.
+**0 Critical, 0 High** over 20 executed leads (18 KILLED with numbers, 0 REAL, 2 UNTESTABLE) and 10 re-tests of earlier audit fixes (all 10 pass, every tested fix holds — §6), on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20; with a researcher), re-test lead R-6, the re-test leads of reports 00–08 (digest in progress), the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher). SRLib is byte-resolved since 2026-12-07 ([PIN.md](PIN.md)).

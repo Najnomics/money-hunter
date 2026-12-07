@@ -177,3 +177,68 @@ Logs:
 Logs:
   C-9 privileged entry points called by a plain account, all reverted: 13
 Ran 1 test suite in 994.97ms (66.40ms CPU time): 21 tests passed, 0 failed, 0 skipped (21 total tests)
+
+=== RUN 3 — 2026-12-07 — Retest.t.sol (re-tests of earlier audit fixes; fork block 26571064) ===
+No files changed, compilation skipped
+Ran 10 tests for /Users/najnomics/money-hunter/findings/lido-full/core/tests/Retest.t.sol:Retest
+[PASS] test_R10_locatorAddressesHaveCode() (gas: 374408)
+Logs:
+  R10 locator entries with code / total: 24
+[PASS] test_R1_reportRewardsThenFinalize_mixedEntryRates() (gas: 6135970)
+Logs:
+  R1 internal share rate start: 1.251102152131274421270907829
+  postponed withdrawal shares (requested to burn minus allowed): 0.000000000000000000
+  R1 report1 CL rewards (ETH): 964.940450588781100000
+  R1 report1 withdrawals vault pulled (ETH): 3183.326962696000000000
+  R1 report1 EL rewards pulled (ETH): 531.826565699389111399
+  R1 report1 fees minted (shares): 373.914765033408200095
+  R1 before report1 deposited for current report (ETH): 512.000000000000000000
+  R1 after report1 deposited since last report / for current report (ETH): 0.000000000000000000
+  R1 after report1 CL pending balance (ETH): 7160.000000000000000000
+  R1 revaluation of external ether at the new rate (ETH): 2.459509868044421738
+  R1 internal share rate after report 1: 1.251647278107891080726795148
+  staked to fund the backlog (ETH): 77172.692574400856196404
+  postponed withdrawal shares (requested to burn minus allowed): 0.000000000000000000
+  R1 report2 ether locked for withdrawals (ETH): 91334.349157415548741493
+  R1 report2 WQ shares to burn: 73013.146110528133399990
+  R1 report2 WQ shares allowed to burn: 73013.146110528133399990
+  R1 report2 fees minted (shares): 0.000000000000000000
+  R1 internal share rate after report 2: 1.251654063695544371862615275
+  R1 alice payout (wei, expected 1e18 minus rounding): 1000000000000000000
+  R1 bob payout (wei): 999999999999999999
+[PASS] test_R2_limiter_withdrawalIsNeutral() (gas: 553485)
+Logs:
+  R2 max positive token rebase (1e9 base): 0.000750000
+  R2 withdrawn ETH: 40000.000000000000000000
+  R2 shares to burn for it: 31971.809761384631665624
+  R2 shares requested: 31971.809761384631665624
+  R2 withdrawn ETH: 193340.500178848606068673
+  R2 shares to burn for it: 154536.142272227474696604
+  R2 shares requested: 154536.142272227474696604
+  R2 withdrawn ETH: 966702.500894243030343369
+  R2 shares to burn for it: 772680.711361137373483026
+  R2 shares requested: 772680.711361137373483026
+[PASS] test_R3_limiter_rewardsAtLimit() (gas: 285451)
+Logs:
+  R3 EL rewards offered: 96670.250089424303034336
+  R3 EL rewards allowed: 7250.268756706822727575
+  R3 shares to burn: 154420.327026957256754039
+  R3 shares needed: 154536.142272227474696604
+[PASS] test_R4_wqCheck_controlAndFreshRequest() (gas: 487831)
+[PASS] test_R5_forcedEthToStakingRouter_staysThere() (gas: 109449)
+Logs:
+  R5 ETH now stuck in StakingRouter (attacker's own funds): 1.000577021548053172
+[PASS] test_R6_allocation_oneModuleAtCapacity() (gas: 26217)
+Logs:
+  R6 result module1: 150
+  R6 result module2: 150
+[PASS] test_R7_nft_selfTransferAndMismatchedArrays() (gas: 485177)
+[PASS] test_R8_balanceOf_afterClaim() (gas: 3130086)
+Logs:
+  staked to fund the backlog (ETH): 77174.692574400856196404
+  postponed withdrawal shares (requested to burn minus allowed): 0.000000000000000000
+[PASS] test_R9_burnerRecovery() (gas: 518561)
+Logs:
+  R9 burner excess stETH before: 0.000000000000000000
+  R9 burner shares requested (cover + non-cover): 0.000000000000000000
+Ran 1 test suite in 258.70ms (47.96ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
