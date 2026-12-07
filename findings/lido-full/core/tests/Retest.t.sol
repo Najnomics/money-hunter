@@ -19,6 +19,7 @@ interface ILido {
     function getDepositsReserve() external view returns (uint256);
     function getDepositsReserveTarget() external view returns (uint256);
     function getDepositableEther() external view returns (uint256);
+    function getTotalELRewardsCollected() external view returns (uint256);
     function getBalanceStats()
         external
         view
@@ -193,6 +194,7 @@ contract Retest is Test {
     address internal wVault;
     address internal elVault;
     address internal stakingRouter;
+    uint256 internal elCollectedBefore;
 
     function setUp() public {
         vm.createSelectFork(vm.envOr("FORK_URL", string("http://127.0.0.1:8547")), 26571064);
@@ -300,6 +302,7 @@ contract Retest is Test {
         uint256 delta = clVal / 10_000;
         uint256[] memory none = new uint256[](0);
         uint256 lidoBalBefore = LIDO.balance;
+        elCollectedBefore = ILido(LIDO).getTotalELRewardsCollected();
         uint256 pooledBefore = ILido(LIDO).getTotalPooledEther();
         assertEq(lidoBalBefore, ILido(LIDO).getBufferedEther(), "buffered counter != balance before");
         CalculatedValues memory c1 = _reportAsOracle(delta, none);
@@ -364,6 +367,9 @@ contract Retest is Test {
         assertEq(elVault.balance, 0, "EL rewards vault not drained");
         assertEq(ILido(LIDO).getBufferedEther(), lidoBalBefore + c1.withdrawalsVaultTransfer + c1.elRewardsVaultTransfer, "buffered counter");
         assertEq(ILido(LIDO).getBufferedEther(), LIDO.balance, "buffered counter != balance");
+        // the counters add the requested amounts; the vaults delivered exactly those (R-6 of the leads register)
+        assertEq(ILido(LIDO).getTotalELRewardsCollected() - elCollectedBefore, c1.elRewardsVaultTransfer, "EL rewards counter");
+        emit log_named_decimal_uint("R1 EL rewards counter delta (ETH)", ILido(LIDO).getTotalELRewardsCollected() - elCollectedBefore, 18);
         // deposits sit in two counters; the report moves them into the CL balance
         (, uint256 clPend1, uint256 depSince1, uint256 depFor1) = ILido(LIDO).getBalanceStats();
         emit log_named_decimal_uint("R1 before report1 deposited for current report (ETH)", depSince0, 18);

@@ -178,13 +178,13 @@ Logs:
   C-9 privileged entry points called by a plain account, all reverted: 13
 Ran 1 test suite in 994.97ms (66.40ms CPU time): 21 tests passed, 0 failed, 0 skipped (21 total tests)
 
-=== RUN 3 — 2026-12-07 — Retest.t.sol (re-tests of earlier audit fixes; fork block 26571064) ===
-No files changed, compilation skipped
+## RUN 3 — Retest.t.sol (step 3 -> step 5, re-tests of earlier audit fixes; 2026-12-07, fork block 26571064)
+301 |         (uint256 clVal,, uint256 depSince0, uint256 depFor0) = ILido(LIDO).getBalanceStats();
 Ran 10 tests for /Users/najnomics/money-hunter/findings/lido-full/core/tests/Retest.t.sol:Retest
 [PASS] test_R10_locatorAddressesHaveCode() (gas: 374408)
 Logs:
   R10 locator entries with code / total: 24
-[PASS] test_R1_reportRewardsThenFinalize_mixedEntryRates() (gas: 6135970)
+[PASS] test_R1_reportRewardsThenFinalize_mixedEntryRates() (gas: 6243943)
 Logs:
   R1 internal share rate start: 1.251102152131274421270907829
   postponed withdrawal shares (requested to burn minus allowed): 0.000000000000000000
@@ -192,6 +192,7 @@ Logs:
   R1 report1 withdrawals vault pulled (ETH): 3183.326962696000000000
   R1 report1 EL rewards pulled (ETH): 531.826565699389111399
   R1 report1 fees minted (shares): 373.914765033408200095
+  R1 EL rewards counter delta (ETH): 531.826565699389111399
   R1 before report1 deposited for current report (ETH): 512.000000000000000000
   R1 after report1 deposited since last report / for current report (ETH): 0.000000000000000000
   R1 after report1 CL pending balance (ETH): 7160.000000000000000000
@@ -241,4 +242,4 @@ Logs:
 Logs:
   R9 burner excess stETH before: 0.000000000000000000
   R9 burner shares requested (cover + non-cover): 0.000000000000000000
-Ran 1 test suite in 258.70ms (47.96ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+Ran 1 test suite in 269.66ms (57.25ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
