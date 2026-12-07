@@ -223,11 +223,11 @@ Live values at fork block 26571064 (`tests/Measure.t.sol`): stETH supply 9,672,6
 
 ## 6. Prior-audit table
 
-18 reports were pulled from `github.com/lidofinance/audits` and converted to text. Two digests of all
-18 were running while this file was written; **their full tables are not in the repository yet.** What
-follows is extracted directly from the findings tables of the two reports that cover the deployed
-code (V3/V4): MixBytes V3 (12-2025, report 03) and Certora V3 (12-2025, report 02). Statuses are the
-reports' own words.
+18 reports were pulled from `github.com/lidofinance/audits` and converted to text. The full tables of all
+18 are in the repository: reports 00–08 in [audits-partA.md](audits-partA.md) (201 rows) and reports 09–17 in
+[audits-partB.md](audits-partB.md) (274 rows). What follows was extracted directly from the findings tables of
+the two reports that cover the deployed code (V3/V4) while the digests were running: MixBytes V3 (12-2025,
+report 03) and Certora V3 (12-2025, report 02). Statuses are the reports' own words.
 
 ### MixBytes V3 (12-2025) — report 03
 
@@ -272,11 +272,11 @@ reports' own words.
 | ID | Report item | What was re-tested | Result | Verdict |
 |---|---|---|---|---|
 | R-1 | 03 H-1 (Ack) | new consequence: a user requests just before a report that carries a loss | `test_C3b`: request at the higher rate, range finalized at 90 % → claim 0.899999999999999997 per 1 stETH. The request is valued at the post-report rate, so front-running the report gives **0** gain on the queue | KILLED for the WQ (vault-side exits belong to stvaults) |
-| R-2 | 03 M-1 (Ack) | overestimation gives a gain path | `internalizeExternalBadDebt` changes two counters only; nobody receives ETH or shares; difference ≈ 5 % in the report's example is accounting | KILLED by reading (not executable without an oracle report) |
+| R-2 | 03 M-1 (Ack) | overestimation gives a gain path | executed 2026-12-07 (`tests/RetestA.t.sol`, A-M1; the prank of Accounting models the documented emergency act and is not an exploit step): internalizing 1,000 shares drops total pooled ether by 1251.670702114610342061 ETH against 1251.102152131274421270 ETH of share value — an excess of 0.568549983335920791 ETH, equal to the debt times (remaining external shares ÷ internal shares), 0.0454 % at the fork block; the formula x·IE·TS/(IS·(IS+x)) (every share revalued at the lower internal rate) matches within 1 wei; total shares unchanged; a plain account gets `APP_AUTH_FAILED` | REAL as accounting (acknowledged), no attacker path: Accounting only, nobody receives the excess; supersedes the earlier closure by reading |
 | R-3 | 03 M-4 (Fixed) | staking resumable while stopped | `Lido.resumeStaking()` carries `_whenNotStopped()` (`Lido.sol:366`); the Lido implementation is an **EXACT** byte match at the tag, so the deployed code has it. `resume()` resumes both; `mintExternalShares` → `_decreaseStakingLimit` requires staking not paused | fix present in deployed bytes; dynamic test UNTESTABLE (no PAUSE_ROLE holder available to produce the stopped state) |
 | R-4 | 03 L-2 (Ack) | unlimited `mintShares` | only Accounting can call it (`test_C9`: plain account reverts `APP_AUTH_FAILED`) | KILLED for access |
 | R-5 | 03 L-5 (Fixed) | total-share overflow on mint | `_mintShares` has `SHARES_OVERFLOW` (`StETH.sol:523`); EXACT/IMMUT byte match | KILLED (byte-level) |
-| R-6 | 03 L-11 (Ack) | ignored return value of `withdrawRewards` | `amount = min(balance, _maxAmount)`; Lido then adds `_elRewardsToWithdraw` (the requested amount) to its counter while the vault may deliver less → counter ≥ real balance only if the vault lacks ETH; `checkELRewardsVaultBalance` makes the oracle report the real balance. Measured 2026-12-07 through a real report (`Retest.t.sol` R1): the EL rewards counter rose by exactly the ETH delivered (531.826565699389111399 ETH) and the buffer counter stayed equal to Lido's balance; only Lido can move ETH out of the two vaults, so their balance cannot be below the reported one | KILLED by measurement |
+| R-6 | 03 L-11 (Ack) | ignored return value of `withdrawRewards` | executed 2026-12-07 (`tests/RetestA.t.sol`, A-L11): a plain account calling `withdrawRewards(1)` gets `ONLY_LIDO_CAN_WITHDRAW`; a report quoting one wei above the vault balance gets `IncorrectELRewardsVaultBalance`; the control report pulls 531.826565699389111399 ETH (the whole vault) and `getTotalELRewardsCollected` grows by exactly that. `amount = min(balance, _maxAmount)` in the vault; the requested amount never exceeds the balance checked in the same call | KILLED (two gates, both executed) |
 | R-7 | 02 M-01 (Fixed) | internal shares reach zero | `Accounting._simulateOracleReport` reverts `InternalSharesCantBeZero()`; Accounting implementation is an IMMUT byte match | KILLED (byte-level) |
 | R-8 | 02 M-03, M-04 (Fixed) | sibling check: is the fix in every mint path? | `StETH._mintShares` rejects `address(this)` (`MINT_TO_STETH_CONTRACT`, `StETH.sol:520`) — used by `submit`, `mintShares` and `mintExternalShares` alike; `burnExternalShares` computes both token amounts after the state change (`Lido.sol:960–966`). Lido and StETHPermit are one implementation, byte match EXACT | KILLED (byte-level, every mint path) |
 | R-9 | 02 M-06 | smoothing with internal values | `Accounting` passes `_pre.totalShares - _pre.externalShares` and `_pre.totalPooledEther - _pre.externalEther` (`Accounting.sol:205–206`); IMMUT byte match | KILLED (byte-level) |
@@ -309,8 +309,28 @@ impact classes or needing a role holder: 12 H-1 (pause-intent replay, B164), 13 
 14 H-07 / H-08, 14 CRITICAL-02 (a module is a trusted actor). Module-side leads (NOR / CSM: B12, B34–B40,
 B56–B60 and the 13 H-02 key-uniqueness item) belong to the staking-modules family.
 
-Reports 00–08 ([audits-partA.md](audits-partA.md)) are being tabled by a second researcher; their re-test leads
-stay open until executed here.
+### Reports 00–08 — tabled 2026-12-07 ([audits-partA.md](audits-partA.md)); core re-tests executed (`tests/RetestA.t.sol`, RUN 4: 2 of 2 pass)
+
+A researcher tabled the nine reports: 201 rows, 145 fix re-test leads (LEAD-A1…A145) and 56 new-consequence leads
+(LEAD-A146…A201). Triage by family, and what was executed here:
+
+| Report | Rows | Family that owns the leads | Executed in the core |
+|---|---|---|---|
+| 00 Certora fix review (vaults) | 3 | stvaults | — |
+| 01 MixBytes diff audit (LazyOracle, VaultHub) | 1 | stvaults | — |
+| 02 Certora V3 full assessment | 84 | stvaults, except the Lido / Accounting / sanity-checker rows | core rows closed earlier in this section (R-7 … R-10); X-1 belongs to stvaults; M-07 / M-08 / L-09 to the oracle stack |
+| 03 MixBytes V3 Lido + Accounting | 21 | core (this file), oracle stack (M-2, M-5, L-7, L-10, L-13), stvaults (M-3, L-1, L-6, L-8, L-12), modules (Obs-1 BLS sign bit) | M-1 and L-11 executed now (A-M1, A-L11); M-4 and L-5 closed by the byte-level pin (R-3, R-5); H-1 closed for the queue (R-1); L-2 closed for access (R-4) |
+| 04 Consensys Diligence V3 (vaults) | 44 | stvaults | — |
+| 05 Ackee Triggerable Withdrawals | 11 | core v4.1 gateways | — (with that researcher) |
+| 06 Statemind TW + CSM v2 | 26 | modules (TW rows: v4.1 gateways) | — |
+| 07 MixBytes sanity checker (2024) | 8 | oracle stack | — |
+| 08 ChainSecurity LIP-23 | 3 (all resolved) | oracle stack | — |
+
+Not executable by the rules of this campaign: rows that need a vault with bad debt (00, 01, 02, 04 and 03 H-1,
+M-3, L-1), the oracle's batch data, or a role holder that is not identifiable on the fork. The pause and
+staking-pause roles of Lido have **no holder at the fork block** (ACL events: granted to
+`0x2e59a20f205bb85a89c53f1936454680651e618e`, revoked at block 22,817,714), so the stopped state of R-3 cannot be
+produced by transactions and stays UNTESTABLE.
 
 ## 7. Leads register (my part: Lido, stETH / WstETH, WithdrawalQueue, Burner, vaults, DSM, SR deposit path)
 
@@ -388,7 +408,10 @@ lost, finalization is only slow.
 19. Total pooled ether rises after a reward report by more than the rewards collected (+2.46 ETH here): external ether — the backing of the stETH held by vaults — is revalued at the new share rate. Not an inconsistency.
 20. `getLockedEtherAmount()` includes the ETH locked before the test (24,564.66 ETH at the fork block); the first assertion compared it with the newly locked amount alone.
 21. `MinFirstAllocationStrategy.allocate` raises the smallest bucket step by step and tops up one module per step when several tie: [100, 50, 100] plus 150 gives [100, 150, 150], not the [100, 125, 125] I had predicted.
+22. `RetestA.t.sol` (part A): the first bad-debt amount (1,000,000 ether in shares) exceeded the external shares at the fork block (about 4,512 ether); used 1,000 ether.
+23. `RetestA.t.sol` (part A): I predicted the pooled-ether drop of `internalizeExternalBadDebt` to equal the shares times the internal rate. The fork showed 1251.6707 ETH against 1251.1022 ETH predicted: every share, the remaining external ones included, is revalued at the lower internal rate (x·IE·TS/(IS·(IS+x))). The audit's acknowledged overestimation is real and is now a measured number (R-2).
+24. External shares at the fork block are about 4,512 stETH (0.058 % of internal shares); I had misread them as 4.5 million.
 
 ## Result line (my part of the core family)
 
-**0 Critical, 0 High** over 20 executed leads (19 KILLED with numbers, 0 REAL, 1 UNTESTABLE) and 10 re-tests of earlier audit fixes (all 10 pass, every tested fix holds — §6), on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20; with a researcher), re-test lead R-3 (no PAUSE_ROLE holder available), the re-test leads of reports 00–08 (digest in progress), the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher). SRLib is byte-resolved since 2026-12-07 ([PIN.md](PIN.md)).
+**0 Critical, 0 High** over 20 executed leads (19 KILLED with numbers, 0 REAL, 1 UNTESTABLE), 10 re-tests of earlier audit fixes (all 10 pass, every tested fix holds — §6) and 2 executed re-tests of the report-03 acknowledged risks (A-M1: an accounting excess of 0.0454 % of an internalized debt, role-gated; A-L11: two gates hold), on Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, LidoExecutionLayerRewardsVault, the DSM and the StakingRouter deposit path, at fork block 26571064. **Not covered by this file:** the logic of the oracle stack behind its sender gates (only access control was executed, C-20; with a researcher), re-test lead R-3 (no PAUSE_ROLE holder available), the leads of reports 00–08 that belong to other families (the core rows are closed: R-1 … R-10 and the two executed in `tests/RetestA.t.sol`, A-M1 and A-L11), the VaultHub ↔ Lido stake-limit twin (X-1, with the stVaults researcher). SRLib is byte-resolved since 2026-12-07 ([PIN.md](PIN.md)).

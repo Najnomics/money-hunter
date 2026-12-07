@@ -243,3 +243,24 @@ Logs:
   R9 burner excess stETH before: 0.000000000000000000
   R9 burner shares requested (cover + non-cover): 0.000000000000000000
 Ran 1 test suite in 269.66ms (57.25ms CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
+
+## RUN 4 — RetestA.t.sol (step 3 -> step 5, re-tests of the part A lead; reports 03 and 08; 2026-12-07, fork block 26571064)
+command: forge test --fork-url http://127.0.0.1:8547 --isolate -vv --match-contract RetestA
+earlier runs: run 1 failed on the share amount (above the external shares), run 2 failed on a wrong expectation of the drop (see METHOD.md section 9, items 22-23); run 3 passed
+Ran 2 tests for /Users/najnomics/money-hunter/findings/lido-full/core/tests/RetestA.t.sol:RetestA
+[PASS] test_A_L11_elRewardsPull_gatesHold() (gas: 2951547)
+Logs:
+  A-L11 EL rewards vault balance (ETH): 531.826565699389111399
+  A-L11 EL rewards pulled by the control report (ETH): 531.826565699389111399
+[PASS] test_A_M1_internalizeExternalBadDebt_measured() (gas: 377942)
+Logs:
+  A-M1 shares internalized: 1000.000000000000000000
+  A-M1 total pooled ether drop (ETH): 1251.670702114610342061
+  A-M1 x times the internal rate before the call (ETH): 1251.102152131274421270
+  A-M1 drop if every share takes the lower internal rate (ETH): 1251.670702114610342060
+  A-M1 excess over the value of the shares (ETH): 0.568549983335920791
+  A-M1 remaining external shares / internal shares after (1e9): 0.000454439
+  A-M1 external ether after (ETH): 4393.076055683620755319
+  A-M1 absolute difference to the formula (wei): 1
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 28.30ms (15.94ms CPU time)
+Ran 1 test suite in 568.37ms (28.30ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
