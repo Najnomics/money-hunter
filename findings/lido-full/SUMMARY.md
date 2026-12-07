@@ -20,10 +20,10 @@ Method: the 8-method structural template ([TEMPLATE.md](TEMPLATE.md)); rules and
 ## Pin
 
 Protocol **v4.1.0** (`lidofinance/core`, tag `v4.1.0` = `1440c830eb1d0916a436468a71cd73bc8b8deffb`), fork
-block **26571064**. 27 of 28 core implementations are byte-identical to the canonical build at the tag
-(differences = constructor immutables; 7 also differ in the trailing metadata hash); the external
-library **SRLib** is PARTIAL (same source and settings by metadata hash, same dispatcher, 1,266 bytes
-different in a copy-helper region). Details: [core/PIN.md](core/PIN.md).
+block **26571064**. 28 of 28 core implementations are byte-identical to the tag's source (differences =
+constructor immutables and link slots; 7 also differ in the trailing metadata hash). SRLib needed a
+second compiler binary: the native solc 0.8.25 build equals the deployed code outside its two link
+slots, the hardhat build of that one contract did not (details: [core/PIN.md](core/PIN.md)).
 
 ## What was measured (fork block 26571064)
 
@@ -44,7 +44,7 @@ DSM quorum 4 · HashConsensus 5 of 9 · 5 staking modules, total fee 9.99 %.
 
 1. **Audit tables (step 3 of the template): 2 of 18 core reports are tabled** (`core/METHOD.md` §6: MixBytes V3 12-2025 and the core-relevant rows of Certora V3). The other 16 reports (Certora fix review, MixBytes 03-26, Diligence V3, Ackee TW, Statemind TW+CSM, sanity checker, LIP-23, the V2 reports, ChainSecurity 08-22, the 2022 reports) were with two background digests that had not returned. Every "Fixed" item in those 16 is an **un-executed re-test lead**.
 2. **Oracle-stack logic is not audited** (frame and timing twins, extra-data hash chain, sanity-check limits, single-member power, ExitBus internals).
-3. **SRLib** is not byte-resolved; logic is read from the tag.
+3. **SRLib** — closed 2026-12-07: the native solc 0.8.25 build matches the deployed code outside two link slots.
 4. **Program scope**: 12 older smart-contract assets and 11 impact items sit on pages of the program page that could not be read (client-rendered). Working scope = 18 repositories + 11 web assets ([SCOPE.md](SCOPE.md)).
 5. wstETH referral staker `0xa88f0329C2c4ce51ba3fc619BBf44efE7120Dd0d` is listed in the docs but its repository was not identified.
 6. All family results marked "pending" above come from background researchers; **their leads are re-verified by me (control + number) before anything is counted here.**
