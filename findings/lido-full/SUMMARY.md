@@ -4,11 +4,11 @@ Read-only research on the Immunefi **Lido** bug bounty (smart-contract assets). 
 Method: the 8-method structural template ([TEMPLATE.md](TEMPLATE.md)); rules and impact classes in
 [SCOPE.md](SCOPE.md). This file is updated as families report; the date of each line is its commit.
 
-## Status at a glance (2026-12-06, last update 14:56 local)
+## Status at a glance (2026-12-07, last update 03:55 local)
 
 | Family | Contracts (deployed mainnet) | State | Result |
 |---|---|---|---|
-| **core** (my part) | Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, ELRewardsVault, DSM, StakingRouter deposit path | pin ✔ · promises ✔ · structure ✔ · 21 fork tests ✔ · reality measured ✔ · audit tables: 2 of 18 reports tabled | **0 Critical · 0 High** — 18 code leads KILLED with numbers, 2 UNTESTABLE; 10 audit-driven leads: 9 closed (6 at byte level), 1 UNTESTABLE ([core/METHOD.md](core/METHOD.md)) |
+| **core** (my part) | Lido, stETH / StETHPermit / EIP712StETH, WstETH, WithdrawalQueue, Burner, WithdrawalVault, ELRewardsVault, DSM, StakingRouter deposit path | pin ✔ (28 of 28) · promises ✔ · structure ✔ · 21 fork tests ✔ · reality measured ✔ · 10 re-tests of earlier audit fixes ✔ · audit tables: reports 02, 03, 09–17 tabled | **0 Critical · 0 High** — 18 code leads KILLED with numbers, 2 UNTESTABLE; 10 audit-driven leads (9 closed, 1 UNTESTABLE); 10 fix re-tests all hold ([core/METHOD.md](core/METHOD.md)) |
 | core — oracle stack | AccountingOracle, HashConsensus ×2, ValidatorsExitBusOracle, OracleReportSanityChecker, OracleDaemonConfig | pinned ✔; sender gates executed (`test_C20`, 17 entry points fail closed); helper stopped once on an account usage limit and was resumed; **logic behind the gates not audited yet** | pending |
 | core — v4.1 gateways | TokenRateNotifier, TopUpGateway, ValidatorExitDelayVerifier, TriggerableWithdrawalsGateway | researcher running (folder `core/v41/`) | pending |
 | stvaults | VaultHub, StakingVault, LazyOracle, OperatorGrid, PredepositGuarantee, aave delivery infrastructure | researcher running | pending |
@@ -42,7 +42,7 @@ DSM quorum 4 · HashConsensus 5 of 9 · 5 staking modules, total fee 9.99 %.
 
 ## Open gaps (stated, not hidden)
 
-1. **Audit tables (step 3 of the template): 2 of 18 core reports are tabled** (`core/METHOD.md` §6: MixBytes V3 12-2025 and the core-relevant rows of Certora V3). The other 16 reports (Certora fix review, MixBytes 03-26, Diligence V3, Ackee TW, Statemind TW+CSM, sanity checker, LIP-23, the V2 reports, ChainSecurity 08-22, the 2022 reports) were with two background digests that had not returned. Every "Fixed" item in those 16 is an **un-executed re-test lead**.
+1. **Audit tables (step 3 of the template):** reports 02, 03 and 09–17 are tabled (`core/METHOD.md` §6; reports 09–17 in [core/audits-partB.md](core/audits-partB.md), 274 rows, 189 leads). For 09–17 the core-relevant Critical/High fix re-tests were executed on the fork (10 of 10 hold). Still open: reports 00–01 and 04–08 (digest [core/audits-partA.md](core/audits-partA.md) in progress) and the module-side leads of 09–17 (staking-modules family).
 2. **Oracle-stack logic is not audited** (frame and timing twins, extra-data hash chain, sanity-check limits, single-member power, ExitBus internals).
 3. **SRLib** — closed 2026-12-07: the native solc 0.8.25 build matches the deployed code outside two link slots.
 4. **Program scope**: 12 older smart-contract assets and 11 impact items sit on pages of the program page that could not be read (client-rendered). Working scope = 18 repositories + 11 web assets ([SCOPE.md](SCOPE.md)).
@@ -51,5 +51,10 @@ DSM quorum 4 · HashConsensus 5 of 9 · 5 staking modules, total fee 9.99 %.
 
 ## Result line (campaign, so far)
 
-**0 Critical, 0 High** verified in the core staking contracts (my part). Everything else is pending or
-unaudited as listed above.
+**0 Critical, 0 High** verified in the core staking contracts (my part): 20 executed leads and 10 re-tests of
+earlier audit fixes, all on the fork. Everything else is pending or unaudited as listed above.
+
+Background researchers: all nine were stopped by a model-endpoint outage on 2026-12-06 (14:02–18:57 local) and
+resumed on 2026-12-07 at 02:49 local with their context intact. A watchdog reads the app's event log and file
+write times; a researcher with no progress for 5 minutes (outside an open model request, which gets 15) and no
+running terminal command is stopped and resumed.
