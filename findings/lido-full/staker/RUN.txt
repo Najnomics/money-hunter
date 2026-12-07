@@ -1,0 +1,117 @@
+## Staker.t.sol — fork block 26571064, anvil 127.0.0.1:8547, forge test --fork-url http://127.0.0.1:8547 --isolate -vv (2026-12-07)
+
+Ran 16 tests for /Users/najnomics/money-hunter/findings/lido-full/staker/tests/Staker.t.sol:StakerTest
+[PASS] test_S10_twoCallsAgainstOne() (gas: 519052)
+Logs:
+  S10 one call: 799295244034615791
+  S10 two calls: 799295244034615790
+[PASS] test_S11_acrossARebaseReport() (gas: 3530919)
+Logs:
+  direct path: shares left unwrapped in the user's wallet: 1
+  direct path: shares left unwrapped in the user's wallet: 1
+  S11 rate before: 1.251102152131274421270907829
+  S11 rate after: 1.251647278164281321088427830
+  S11 1 ETH before the report: via staker / direct: 799295244034615791
+  S11 1 ETH before the report: direct: 799295244034615790
+  S11 1 ETH after the report: via staker: 798947129471365262
+  S11 1 ETH after the report: direct: 798947129471365261
+[PASS] test_S12_lidoStakeGate_failsClosed() (gas: 188119)
+Logs:
+  S12 staking paused: 0
+  S12 stake limit set: 1
+  S12 current stake limit (ETH): 150000.000000000000000000
+  S12 max stake limit (ETH): 150000.000000000000000000
+[PASS] test_S13_contractCaller() (gas: 456778)
+Logs:
+  S13 contract caller wstETH: 799295244034615791
+[PASS] test_S14_liveState() (gas: 127423)
+Logs:
+  S14 staker ETH balance: 0
+  S14 staker stETH shares: 0
+  S14 staker wstETH balance: 0
+  S14 staker code size: 1269
+  S14 allowance staker -> wstETH: 115792089237316195423570985008687907853269984665640564039457584007913129639935
+[PASS] test_S1_stakerPathEqualsDirectPath_bothOrders() (gas: 1101546)
+Logs:
+  direct path: shares left unwrapped in the user's wallet: 1
+  direct path: shares left unwrapped in the user's wallet: 1
+  S1 via staker (first)      wstETH: 799295244034615791
+  S1 direct       (second)    wstETH: 799295244034615790
+  S1 direct       (first)     wstETH: 799295244034615790
+  S1 via staker   (second)    wstETH: 799295244034615791
+[PASS] test_S2_donatedStETHSharesStay() (gas: 555380)
+Logs:
+  S2 stETH value of 1e18 donated shares: 1.251102152131274421
+  S2 expected shares: 799295244034615791
+  S2 wstETH received with 1e18 donated shares in the staker: 799295244034615791
+[PASS] test_S3_donatedWstETHStays() (gas: 765566)
+Logs:
+  direct path: shares left unwrapped in the user's wallet: 1
+  S3 expected shares: 799295244034615791
+  S3 wstETH received with 1e18 donated wstETH in the staker: 799295244034615791
+[PASS] test_S4_forcedEtherStays() (gas: 418396)
+Logs:
+  S4 ETH forced into the staker: 1.000577021548053172
+  S4 expected shares: 799295244034615791
+  S4 wstETH received with 1 ETH forced into the staker: 799295244034615791
+[PASS] test_S5_callAsTheStakerItself() (gas: 684139)
+Logs:
+  S5 expected shares: 799295244034615791
+  S5 wstETH the staker minted to itself: 799295244034615791
+  S5 ETH left in the staker (gas leftovers of the helper): 0.000577021548053172
+[PASS] test_S6_plainSendsRevert() (gas: 285242)
+Logs:
+  S6 revert data of an empty send: 0xd722af60
+[PASS] test_S7_edgeSizes_exactAndClean() (gas: 2559654)
+Logs:
+  S7 value (wei): 2
+  S7 shares expected / received: 1
+  S7 received: 1
+  S7 value (wei): 3
+  S7 shares expected / received: 2
+  S7 received: 2
+  S7 value (wei): 5
+  S7 shares expected / received: 3
+  S7 received: 3
+  S7 value (wei): 101
+  S7 shares expected / received: 80
+  S7 received: 80
+  S7 value (wei): 1000000000000000000
+  S7 shares expected / received: 799295244034615791
+  S7 received: 799295244034615791
+  S7 value (wei): 1000000000000000001
+  S7 shares expected / received: 799295244034615792
+  S7 received: 799295244034615792
+  S7 value (wei): 123456789012345678901
+  S7 shares expected / received: 98678424301352912914
+  S7 received: 98678424301352912914
+  S7 value (wei): 1000000000000000000000
+  S7 shares expected / received: 799295244034615791640
+  S7 received: 799295244034615791640
+[PASS] test_S7b_zeroAndOneWei() (gas: 204394)
+Logs:
+  S7b 1 wei revert data: 0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001d7773744554483a2063616e27742077726170207a65726f207374455448000000
+[PASS] test_S7c_mixedRates_depositSizeThatStrandsOneShare() (gas: 1177949)
+Logs:
+  S7c total share rate: 1.251102152131274421270907790
+  S7c internal share rate: 1.251102152131274421270907829
+  S7c deposit (ETH): 1.000000000029191156
+  S7c shares minted by submit: 799295244057948143
+  S7c wstETH received: 799295244057948142
+  S7c shares left in the staker: 1
+  S7c control -1 wei: shares expected / received: 799295244057948142
+  S7c control -1 wei received: 799295244057948142
+  S7c control +1 wei: shares expected: 799295244057948144
+  S7c control +1 wei received: 799295244057948144
+[PASS] test_S8_hugeValue() (gas: 152076)
+[PASS] test_S9_referralParameter() (gas: 842427)
+Logs:
+  S9 unknown referral accepted, wstETH: 799295244034615791
+  S9 unknown referral expected: 799295244034615791
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 46.24ms (143.74ms CPU time)
+
+## Earlier runs (harness errors, see METHOD.md §9)
+- run 1: 5 passed, 11 failed (allowance, ether/share units, send(), gas leftovers, stake limit, wrong interfaces)
+- run 2: 11 passed, 5 failed
+- run 3: 15 passed, 1 failed (transferShares return type)
+- run 4: 16 passed, 0 failed
